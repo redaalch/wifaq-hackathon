@@ -1,0 +1,4 @@
+{
+  "framework": "django",
+  "regions": ["fra1"]
+}

@@ -102,7 +102,10 @@
       {% endif %}
     </div>
   </header>
-  <main class="container main" id="main">{% block main %}{% endblock %}</main>
+  <main class="container main" id="main">
+    {% if hosted_demo %}<p class="notice">Hackathon demo. Use fictional information and sample payment details.</p>{% endif %}
+    {% block main %}{% endblock %}
+  </main>
   {% block footer %}{% endblock %}
   {% if membership or support_url or verification_queue_url %}
     <script src="{% static 'wifaq/account-menu.js' %}" defer></script>

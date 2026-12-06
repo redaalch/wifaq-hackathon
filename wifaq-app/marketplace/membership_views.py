@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,18 +11,19 @@ from wifaq.demo_checkout import processing_delay_ms
 from .models import SupplierAccessPayment
 from .subscriptions import (
     ACCESS_DAYS, CIH_DISCOUNT_PERCENT, PLAN_PRICE_MINOR, active_supplier_access, finish_simulated_checkout,
-    membership_quote, select_simulated_method, start_checkout, submit_simulated_payment,
+    membership_checkout_enabled, membership_quote, select_simulated_method, start_checkout, submit_simulated_payment,
 )
 
 
 @business_member
 @require_http_methods(["GET", "POST"])
 def supplier_membership(request, membership):
+    checkout_available = membership_checkout_enabled()
     business = membership.business
     if business.kind != Business.Kind.SHOP:
         return redirect("directory")
     if request.method == "POST":
-        if not membership.is_owner or not settings.DEBUG:
+        if not membership.is_owner or not checkout_available:
             raise PermissionDenied
         payment = start_checkout(membership)
         if payment is not None:
@@ -43,19 +43,20 @@ def supplier_membership(request, membership):
         "cih_discount": cih_discount,
         "discount_percent": CIH_DISCOUNT_PERCENT,
         "access_days": ACCESS_DAYS,
-        "checkout_available": settings.DEBUG,
+        "checkout_available": checkout_available,
     })
 
 
 @business_member
 @require_http_methods(["GET", "POST"])
 def supplier_membership_checkout(request, membership, pk):
+    checkout_available = membership_checkout_enabled()
     payment = shop_payment(membership, pk)
-    if settings.DEBUG and payment.status == SupplierAccessPayment.Status.PENDING and payment.gateway_ready_at:
+    if checkout_available and payment.status == SupplierAccessPayment.Status.PENDING and payment.gateway_ready_at:
         return redirect("supplier-membership-gateway", pk=pk)
     error = ""
     if request.method == "POST":
-        if not settings.DEBUG:
+        if not checkout_available:
             raise PermissionDenied
         if payment.status != SupplierAccessPayment.Status.PENDING:
             return redirect("supplier-membership-checkout", pk=pk)
@@ -71,7 +72,7 @@ def supplier_membership_checkout(request, membership, pk):
         "active": active_supplier_access(membership.business),
         "access_days": ACCESS_DAYS,
         "discount_percent": CIH_DISCOUNT_PERCENT,
-        "checkout_available": settings.DEBUG,
+        "checkout_available": checkout_available,
         "error": error,
     }, status=400 if error else 200)
 
@@ -85,7 +86,7 @@ def shop_payment(membership, pk):
 @business_member
 @require_safe
 def supplier_membership_handoff(request, membership, pk):
-    if not settings.DEBUG:
+    if not membership_checkout_enabled():
         raise PermissionDenied
     payment = shop_payment(membership, pk)
     if payment.status != SupplierAccessPayment.Status.PENDING or not payment.method:
@@ -102,7 +103,7 @@ def supplier_membership_handoff(request, membership, pk):
 @business_member
 @require_http_methods(["GET", "POST"])
 def supplier_membership_gateway(request, membership, pk):
-    if not settings.DEBUG:
+    if not membership_checkout_enabled():
         raise PermissionDenied
     payment = shop_payment(membership, pk)
     if payment.status != SupplierAccessPayment.Status.PENDING or not payment.method:
