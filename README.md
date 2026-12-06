@@ -6,6 +6,12 @@ Wifaq helps neighborhood shops and suppliers agree on what arrived and pay for t
 
 [Pitch deck](https://www.canva.com/d/U50HrTZiESW1uRM) · [Mobile wireframes](docs/Wifaq-Wireframes.pdf) · [API integration note PDF](docs/Wifaq-API-Integration.pdf)
 
+## Hosted demo
+
+Open [Wifaq on Vercel](https://wifaq-hackathon.vercel.app/). Use only fictional information and the sample payment details. The hosted deployment uses a dedicated Neon PostgreSQL database. The demo logins are shared separately.
+
+For a separate Vercel deployment, use `wifaq-app` as the root directory. Set `DATABASE_URL`, `WIFAQ_SECRET_KEY`, and `WIFAQ_HOSTED_DEMO=1` in its environment. Apply migrations and seed a fresh fictional database before the first deploy. Vercel collects the Django static assets during the build. Development uses SQLite by default.
+
 ## Run the fictional jury demo
 
 Requires Python 3.10+ and Bash. From the repository root:

@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 
 from .models import BusinessVerification, VerificationDocumentRequest
 
@@ -81,13 +82,17 @@ class VerificationDocumentRequestForm(forms.Form):
 class VerificationDocumentUploadForm(forms.Form):
     document = forms.FileField(
         label="Supporting document", widget=forms.ClearableFileInput(attrs={"accept": ".pdf,application/pdf"}),
-        help_text="Fictional PDF, up to 5 MB.",
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.max_mb = 4 if settings.ON_VERCEL else 5
+        self.fields["document"].help_text = f"Fictional PDF, up to {self.max_mb} MB."
 
     def clean_document(self):
         upload = self.cleaned_data["document"]
-        if upload.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Choose a PDF of 5 MB or less.")
+        if upload.size > self.max_mb * 1024 * 1024:
+            raise forms.ValidationError(f"Choose a PDF of {self.max_mb} MB or less.")
         content = upload.read()
         if not (upload.name.lower().endswith(".pdf") and content.startswith(b"%PDF-")
                 and content.rstrip().endswith(b"%%EOF")):

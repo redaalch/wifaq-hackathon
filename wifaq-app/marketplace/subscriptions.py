@@ -25,8 +25,12 @@ def membership_quote(business):
     return amount, eligible
 
 
+def membership_checkout_enabled():
+    return settings.DEBUG or settings.HOSTED_DEMO
+
+
 def active_supplier_access(business):
-    if not settings.DEBUG:
+    if not membership_checkout_enabled():
         return None
     return SupplierAccessPayment.objects.filter(
         business=business, status=SupplierAccessPayment.Status.PAID, access_until__gt=timezone.now(),
