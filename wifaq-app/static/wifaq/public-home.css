@@ -174,6 +174,17 @@
 }
 .landing-footer-links a:hover, .landing-footer-links a[aria-current] { text-decoration: underline; }
 
+.landing-footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space);
+  margin: 0;
+  color: var(--secondary-ink);
+  font-size: .8125rem;
+}
+.landing-footer-credit img { display: block; inline-size: 115px; block-size: auto; }
+
 .public-info { display: grid; gap: var(--space-lg); }
 .public-info > p { margin-block-start: calc(-1 * var(--space-sm)); }
 .public-info p { color: var(--secondary-ink); }

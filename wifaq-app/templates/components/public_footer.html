@@ -17,6 +17,10 @@
         <li><a href="{% url 'privacy' %}"{% if page == 'privacy' %} aria-current="page"{% endif %}>Privacy</a></li>
       </ul>
     </nav>
+    <p class="landing-footer-credit">
+      <img src="{% static 'wifaq/brand/cih-bank.png' %}" width="115" height="35" alt="CIH Bank" loading="lazy">
+      <span>Built for the CIH University Hackathon Tour</span>
+    </p>
   </div>
 </footer>
 {% endwith %}
