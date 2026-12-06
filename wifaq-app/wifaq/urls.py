@@ -5,7 +5,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from accounts import settings_views as account_settings
-from accounts.help_views import help_assistant
+from accounts.help_views import guest_help, help_assistant
 from accounts import views as accounts
 from accounts import verification_views as verification
 from accounts.forms import AccountPasswordResetForm, SignInForm
@@ -96,7 +96,10 @@ if settings.BUSINESS_VERIFICATION:
         ]
 
 if settings.DEMO_MODE:
-    urlpatterns += [path("help/", help_assistant, name="help-assistant")]
+    urlpatterns += [
+        path("help/", help_assistant, name="help-assistant"),
+        path("help/guest/", guest_help, name="guest-help"),
+    ]
 
 if settings.DEMO_BANKING:
     urlpatterns += [

@@ -18,6 +18,7 @@ from orders.services import orders_for_business
 
 from .access import business_member
 from .forms import SignupForm
+from .help_views import help_context
 from .models import Business
 from .verification import has_verified_authority
 
@@ -27,7 +28,7 @@ from .verification import has_verified_authority
 def home(request):
     if request.user.is_authenticated:
         return redirect("workspace")
-    return render(request, "accounts/home.html")
+    return render(request, "accounts/home.html", {"home_help": help_context()})
 
 
 @never_cache
@@ -90,6 +91,7 @@ def workspace(request, membership):
 
     context = {
         "membership": membership,
+        "home_help": help_context(membership, request.user.first_name),
         "order_count": orders.count(),
         "recent_orders": orders[:5],
         "catalog_available": catalog_available,

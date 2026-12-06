@@ -1,0 +1,44 @@
+{% load static %}
+<div class="help-chat" data-help-chat>
+  <div class="help-feed" data-help-feed role="region" aria-label="Chat history and suggested topics" tabindex="0">
+    <div class="help-welcome">
+      <div class="help-avatar">
+        <img src="{% static 'wifaq/brand/wifaq-mark.png' %}" width="40" height="40" alt="">
+      </div>
+      <p class="help-greeting" dir="auto">{% if chat.first_name %}Hi, {{ chat.first_name }}.{% else %}Hello there.{% endif %}</p>
+      <p class="muted">What can I help you with?</p>
+    </div>
+    <details class="help-suggestions" data-help-suggestions{% if not chat.answer %} open{% endif %}>
+      <summary id="help-topics-heading">Suggested topics</summary>
+      <form method="post" action="{{ chat.action }}" class="help-topics" data-help-topics aria-labelledby="help-topics-heading">
+        {% csrf_token %}
+        <div class="help-topic-buttons">
+          {% for topic, label in chat.topics %}
+            <button type="submit" name="topic" value="{{ topic }}" class="button button-secondary">{{ label }}</button>
+          {% endfor %}
+        </div>
+      </form>
+    </details>
+    <ol class="help-thread" role="log" aria-label="Conversation" data-help-thread>{% if chat.answer %}
+      <li class="help-turn" data-speaker="user"><strong>You</strong><p dir="auto">{{ chat.question }}</p></li>
+      <li class="help-turn"><strong>{% if chat.source == 'gemini' %}Wifaq Help · Gemini{% else %}Wifaq guide{% endif %}</strong><p dir="auto">{{ chat.answer }}</p></li>
+    {% endif %}</ol>
+  </div>
+  <form method="post" action="{{ chat.action }}" class="help-composer" data-help-question>
+    {% csrf_token %}
+    <div class="field">
+      {{ chat.form.question.label_tag }}
+      <div class="help-composer-row">
+        {{ chat.form.question }}
+        <button type="submit" class="button button-primary help-send" aria-label="Send question">
+          {% include "components/icon.html" with name="send" size=21 only %}
+        </button>
+      </div>
+      <p class="field-help" id="help-privacy">
+        {% if chat.configured %}Questions can be sent to Google Gemini. {% endif %}Leave out personal and payment details.
+      </p>
+    </div>
+    <p class="notice notice-error help-error" role="alert" data-help-error{% if not chat.error %} hidden{% endif %}>{{ chat.error }}</p>
+    <p class="field-help help-status" role="status" data-help-status></p>
+  </form>
+</div>

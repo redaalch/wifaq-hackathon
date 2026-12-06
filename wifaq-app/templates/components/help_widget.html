@@ -1,0 +1,16 @@
+{% load static %}
+<a href="{{ chat.fallback }}" class="help-launcher button button-primary" data-help-open aria-label="Open Wifaq Help" title="Wifaq Help">
+  {% include "components/icon.html" with name="message" size=25 only %}
+</a>
+<dialog class="help-dialog" id="help-dialog" data-help-dialog aria-labelledby="help-dialog-title">
+  <div class="help-dialog-frame">
+    <header class="help-dialog-heading">
+      <h2 id="help-dialog-title">Wifaq Help</h2>
+      <form method="dialog">
+        <button class="help-close" aria-label="Close Wifaq Help" autofocus>{% include "components/icon.html" with name="close" size=21 only %}</button>
+      </form>
+    </header>
+    {% include "components/help_chat.html" with chat=chat csrf_token=csrf_token only %}
+  </div>
+</dialog>
+<script src="{% static 'wifaq/help.js' %}" defer></script>

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'wifaq/mobile.css' %}">
   <link rel="stylesheet" href="{% static 'wifaq/account-menu.css' %}">
   {% block styles %}{% endblock %}
+  {% if home_help %}<link rel="stylesheet" href="{% static 'wifaq/help.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'wifaq/desktop.css' %}" media="(width > 46rem)">
 </head>
 {% with route=request.resolver_match.url_name %}
@@ -107,6 +108,9 @@
     {% block main %}{% endblock %}
   </main>
   {% block footer %}{% endblock %}
+  {% if home_help %}
+    {% include "components/help_widget.html" with chat=home_help csrf_token=csrf_token only %}
+  {% endif %}
   {% if membership or support_url or verification_queue_url %}
     <script src="{% static 'wifaq/account-menu.js' %}" defer></script>
   {% endif %}

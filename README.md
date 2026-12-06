@@ -14,7 +14,7 @@ For a separate Vercel deployment, use `wifaq-app` as the root directory. Set `DA
 
 ## Wifaq Help
 
-Sign in and open **Wifaq Help** from the account menu. Suggested questions use the built-in guide. To enable Gemini for typed questions, set `GEMINI_API_KEY` in the server environment and redeploy. On Vercel, use a sensitive Production variable. The built-in guide remains available while Gemini is unconfigured.
+Open **Wifaq Help** from the chat icon on Home or from the signed-in account menu. The public chat and suggested topics use the built-in guide. To enable Gemini for typed questions from signed-in business members, add `GEMINI_API_KEY` as a sensitive Production variable on Vercel and redeploy.
 
 ## Run the fictional jury demo
 

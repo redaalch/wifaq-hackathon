@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -23,11 +23,27 @@ class HelpAssistantTests(TestCase):
         url = reverse("help-assistant")
         self.assertRedirects(self.client.get(url), f"/login/?next={url}")
         self.client.force_login(self.user)
-        self.assertContains(self.client.get(url), "How do I top up the wallet?")
+        self.assertContains(self.client.get(reverse("workspace")), "Open Wifaq Help")
+        self.assertContains(self.client.get(url), "Wallet top-ups")
         answer = self.ask(question="How do I scan the QR?").json()
         self.assertEqual(answer["source"], "guide")
         self.assertIn("expires after 15 minutes", answer["answer"])
         self.assertContains(self.client.post(url, {"topic": "dispute"}), "Report a discrepancy")
+        self.assertFalse(HelpQuota.objects.exists())
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("accounts.help_views.gemini_answer")
+    def test_public_home_launcher_uses_the_guide_without_gemini(self, gemini):
+        browser = Client(enforce_csrf_checks=True)
+        home = browser.get(reverse("home"))
+        self.assertContains(home, "Open Wifaq Help")
+        self.assertContains(home, 'name="csrfmiddlewaretoken"')
+        headers = {"HTTP_X_CSRFTOKEN": browser.cookies["csrftoken"].value}
+        response = browser.post(reverse("guest-help"), {"topic": "settlement"}, **headers)
+        self.assertEqual(response.json()["source"], "guide")
+        self.assertIn("remainder returns to the shop wallet", response.json()["answer"])
+        self.assertEqual(browser.post(reverse("guest-help"), {"question": ""}, **headers).status_code, 400)
+        gemini.assert_not_called()
         self.assertFalse(HelpQuota.objects.exists())
 
     @override_settings(GEMINI_API_KEY="test-key")
