@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Billing · Wifaq{% endblock %}
+{% block main %}
+<div class="banking measure billing">
+  <header class="page-heading wallet-heading">
+    <div><h1>Billing</h1><p>{{ membership.business.name }}</p></div>
+    <span class="bank-mode">Simulated transactions</span>
+  </header>
+  {% if tabs|length > 1 %}
+    <nav class="billing-tabs" aria-label="Transaction type">
+      {% for key, label in tabs.items %}
+        <a class="button button-secondary" href="?type={{ key }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  <section class="panel" aria-labelledby="billing-history">
+    <h2 id="billing-history">Transaction history</h2>
+    <ul class="record-list">
+      {% for item in transaction_page %}
+        {% if active == 'top-ups' %}
+          {% url 'top-up-checkout' item.pk as topup_url %}
+          {% if item.status == 'paid' %}
+            {% include "banking/transaction_row.html" with title="Wallet top-up" href=topup_url reference=item.reference occurred_at=item.activity_at amount=item.amount_minor sign="+" status="Added to wallet" only %}
+          {% else %}
+            {% include "banking/transaction_row.html" with title="Wallet top-up" href=topup_url reference=item.reference occurred_at=item.activity_at amount=item.amount_minor status=item.get_status_display only %}
+          {% endif %}
+        {% elif active == 'membership' %}
+          {% url 'supplier-membership-checkout' item.pk as receipt_url %}
+          {% with occurred_at=item.decided_at|default_if_none:item.created_at %}
+            {% if item.status == 'paid' %}
+              {% include "banking/transaction_row.html" with title="Shop membership" href=receipt_url reference=item.reference occurred_at=occurred_at amount=item.amount_minor sign="−" status=item.get_status_display only %}
+            {% else %}
+              {% include "banking/transaction_row.html" with title="Shop membership" href=receipt_url reference=item.reference occurred_at=occurred_at amount=item.amount_minor status=item.get_status_display only %}
+            {% endif %}
+          {% endwith %}
+        {% else %}
+          {% url 'order' item.order_id as order_url %}
+          {% with receipt_url=order_url|add:"#payment-heading" %}
+            {% if is_shop %}
+              {% include "banking/transaction_row.html" with title=item.order.item_name href=receipt_url party=item.order.supplier.name reference=item.reference occurred_at=item.settled_at amount=item.settled_minor sign="−" only %}
+            {% else %}
+              {% url 'supplier-payout' item.order_id as payout_url %}
+              {% include "banking/payout_row.html" with payment=item payout_url=payout_url only %}
+            {% endif %}
+          {% endwith %}
+        {% endif %}
+      {% empty %}
+        <li class="record empty">No transactions in this view yet.</li>
+      {% endfor %}
+    </ul>
+    {% if transaction_page.has_other_pages %}
+      <nav class="supplier-review-pagination" aria-label="Transaction pages">
+        <span class="muted">Page {{ transaction_page.number }} of {{ transaction_page.paginator.num_pages }}</span>
+        {% if transaction_page.has_previous %}<a class="button button-secondary" href="?type={{ active }}&amp;page={{ transaction_page.previous_page_number }}">Previous</a>{% endif %}
+        {% if transaction_page.has_next %}<a class="button button-secondary" href="?type={{ active }}&amp;page={{ transaction_page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

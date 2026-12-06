@@ -1,0 +1,18 @@
+{% load wifaq_money %}
+<li class="record">
+  <span class="record-main">
+    <strong><a href="{{ payout_url }}">{{ payment.order.item_name }} · {{ payment.order.reference }}</a></strong>
+    <span>{{ payment.order.buyer.name }} · {{ payment.reference }}</span>
+    {% if payment.payout_pk %}<span>OUT-{{ payment.payout_pk|stringformat:"08d" }}</span>{% endif %}
+    {% if payment.settled_at %}<span>{{ payment.settled_at|date:"j M Y, H:i" }}</span>{% endif %}
+  </span>
+  <span class="record-end">
+    <strong>+{{ payment.settled_minor|dh }}</strong>
+    <span class="muted">
+      {% if payment.payout_status == 'pending' %}Payout pending
+      {% elif payment.payout_status == 'deposited' %}Deposited in simulation
+      {% elif payment.payout_status == 'failed' %}Payout failed
+      {% else %}In wallet{% endif %}
+    </span>
+  </span>
+</li>

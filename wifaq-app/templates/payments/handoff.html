@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static wifaq_money %}
+{% block title %}Redirecting to payment · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{{ checkout_url }}">Checkout</a>
+<section class="panel measure payment-wait" aria-labelledby="handoff-heading">
+  <span class="payment-wait-icon">{% include "components/icon.html" with name="wallet" size=24 only %}</span>
+  <h1 id="handoff-heading">Redirecting to the payment gateway</h1>
+  <p role="status">{{ payment.get_method_display }} · {{ payment.amount_minor|dh }}</p>
+  <a class="button button-secondary" href="{{ gateway_url }}" data-gateway-handoff>Continue to gateway</a>
+</section>
+<script src="{% static 'wifaq/membership-payment.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+<fieldset class="business-type" id="{{ field.auto_id }}"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}>
+  <legend>{{ field.label }}</legend>
+  <div class="business-type-options">
+    {% for option in field %}
+      <label class="business-type-option">
+        {{ option.tag }}
+        <span>
+          <span class="business-type-label">{{ option.choice_label }}</span>
+          <span class="business-type-description">
+            {% if option.data.value == 'shop' %}Buy stock{% else %}Sell stock to shops{% endif %}
+          </span>
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+  {{ field.errors }}
+</fieldset>

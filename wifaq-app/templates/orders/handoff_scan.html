@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Delivery check-in · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'order' order.pk %}">Back to order</a>
+<header class="page-heading">
+  <div>
+    <h1>Delivery check-in</h1>
+    <p>{{ order.reference }} · {{ order.item_name }} · {{ order.supplier.name }}</p>
+  </div>
+</header>
+<section class="panel measure handoff-scan" data-handoff-scan="{{ order.pk }}" aria-label="Scan or enter delivery code">
+  <p>Scan the supplier’s QR or type the code they show you.</p>
+  <div class="handoff-scan-controls" hidden>
+    <div class="handoff-camera-actions">
+      <button class="button button-secondary" type="button" data-camera-start hidden>Scan with camera</button>
+      <button class="button button-secondary" type="button" data-camera-stop hidden>Stop camera</button>
+      <label class="field handoff-photo">Use a QR photo <input type="file" accept="image/*" data-qr-photo></label>
+    </div>
+    <video class="handoff-camera" playsinline muted hidden></video>
+    <p class="field-help" role="status" data-scan-status></p>
+  </div>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "components/form_fields.html" %}
+    <button class="button button-primary" type="submit">Check in</button>
+  </form>
+  <p class="field-help">After check-in, record how many items you accept.</p>
+</section>
+<script src="{% static 'wifaq/vendor/jsQR-1.4.0.js' %}" defer></script>
+<script src="{% static 'wifaq/delivery-scanner.js' %}" defer></script>
+{% endblock %}

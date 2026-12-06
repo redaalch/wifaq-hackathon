@@ -1,0 +1,3 @@
+<form action="{% url 'logout' %}" method="post" class="signout">
+  {% csrf_token %}<button type="submit" class="button {{ button }}">Sign out</button>
+</form>

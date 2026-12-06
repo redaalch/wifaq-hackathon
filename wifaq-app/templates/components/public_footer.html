@@ -1,0 +1,22 @@
+{% load static %}
+{% with page=request.resolver_match.url_name %}
+<footer class="landing-footer">
+  <div class="container landing-footer-inner">
+    <div class="landing-footer-brand">
+      <div class="wordmark" dir="ltr" role="img" aria-label="Wifaq">
+        <img class="wordmark-icon" src="{% static 'wifaq/brand/wifaq-mark.png' %}" width="36" height="36" alt="">
+        <span>wifa<bdi class="wordmark-qaf" lang="ar" dir="rtl">ق</bdi></span>
+      </div>
+      <p>Local business, fair settlement.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="landing-footer-links">
+        <li><a href="{% url 'how-it-works' %}"{% if page == 'how-it-works' %} aria-current="page"{% endif %}>How it works</a></li>
+        <li><a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>About us</a></li>
+        <li><a href="{% url 'terms' %}"{% if page == 'terms' %} aria-current="page"{% endif %}>Terms of service</a></li>
+        <li><a href="{% url 'privacy' %}"{% if page == 'privacy' %} aria-current="page"{% endif %}>Privacy</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+{% endwith %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit supplier profile · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'supplier-profile' supplier.pk %}">Supplier profile</a>
+<header class="page-heading"><div><h1>Edit supplier profile</h1><p>{{ supplier.name }}</p></div></header>
+<section class="panel measure" aria-label="Supplier profile details">
+  <div class="supplier-profile-photo">
+    {% include "components/supplier_photo.html" with supplier=supplier profile=profile only %}
+  </div>
+  <p class="field-help supplier-contact-help">Shops with catalogue access can see the business contact details you enter. Leave any field blank to keep it off your profile.</p>
+  <form class="form-stack" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "components/form_fields.html" %}
+    <button class="button button-primary" type="submit">Save profile</button>
+  </form>
+</section>
+{% endblock %}

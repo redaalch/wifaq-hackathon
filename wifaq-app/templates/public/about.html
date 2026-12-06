@@ -1,0 +1,17 @@
+{% extends "public/base.html" %}
+{% block title %}About us · Wifaq{% endblock %}
+{% block info_heading %}About us{% endblock %}
+{% block info %}
+<p>Wifaq is a marketplace prototype for neighborhood shops and local suppliers in Morocco. We built it to help both sides agree on what arrived and see what the payment covers.</p>
+
+<section aria-labelledby="about-workflow">
+  <h2 id="about-workflow">How it works</h2>
+  <p>A shop finds a supplier, places an order, and reserves the order amount. At handover, both sides confirm the delivery count. The shop owner can then approve payment for the agreed quantity.</p>
+  <p><a href="{% url 'how-it-works' %}">Read the full guide</a></p>
+</section>
+
+<section aria-labelledby="about-demo">
+  <h2 id="about-demo">About this demo</h2>
+  <p>Team Wifaq built this prototype for the CIH University Hackathon Tour. The sample businesses, orders, and payments illustrate the workflow.</p>
+</section>
+{% endblock %}

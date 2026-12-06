@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · Wifaq{% endblock %}
+{% block main %}
+<div class="auth-layout">
+  <section class="auth-intro">
+    <h1>Trade with local businesses.</h1>
+    <p>Order from local suppliers and pay for the stock you both agree arrived.</p>
+  </section>
+  <section class="panel auth-panel sign-in-panel" aria-labelledby="sign-in-heading">
+    <h2 id="sign-in-heading">Sign in</h2>
+    <form method="post" class="form-stack"{% if form.non_field_errors %} aria-describedby="sign-in-error"{% endif %}>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="notice notice-error sign-in-error" id="sign-in-error" role="alert" tabindex="-1" autofocus>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6m0 3h.01" />
+          </svg>
+          <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+        </div>
+      {% endif %}
+      <div class="field">
+        {% include "components/field_label.html" with field=form.identifier only %}
+        {{ form.identifier }}
+        {{ form.identifier.errors }}
+      </div>
+      <div class="field">
+        {% include "components/field_label.html" with field=form.password only %}
+        {% include "components/password_control.html" with field=form.password only %}
+        {{ form.password.errors }}
+      </div>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button button-primary" type="submit">Sign in</button>
+    </form>
+    <div class="sign-in-links">
+      <p><a href="{% url 'password_reset' %}">Reset password</a></p>
+      <p>New to Wifaq? <a href="{% url 'signup' %}">Create an account</a></p>
+    </div>
+  </section>
+</div>
+<script src="{% static 'wifaq/password-visibility.js' %}" defer></script>
+{% endblock %}

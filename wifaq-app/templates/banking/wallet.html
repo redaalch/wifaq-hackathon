@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}Banking · Wifaq{% endblock %}
+{% block main %}
+<div class="banking">
+  <header class="page-heading wallet-heading">
+    <div>
+      <h1>Banking</h1>
+      <p>{{ membership.business.name }}</p>
+    </div>
+    <span class="bank-mode">{% include "components/icon.html" with name="wallet" size=18 only %} Simulated banking</span>
+  </header>
+  <p class="billing-wallet-link"><a href="{% url 'billing' %}">View transaction history</a></p>
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="bank-layout">
+    <section class="panel bank-balance" aria-labelledby="balance-heading">
+      <h2 id="balance-heading">Demo wallet</h2>
+      {% if wallet %}
+        <dl class="bank-balance-list">
+          <div><dt>Available balance</dt><dd>{{ wallet.available_minor|dh_amount }} <small>DH</small></dd></div>
+          {% if membership.business.kind == 'shop' %}
+            <div><dt>Reserved for orders</dt><dd>{{ reserved_minor|dh }}</dd></div>
+          {% else %}
+            <div><dt>Pending payouts</dt><dd>{{ pending_payout_minor|dh }}</dd></div>
+          {% endif %}
+        </dl>
+      {% else %}
+        <p>Activate your demo wallet to see your balance.</p>
+      {% endif %}
+    </section>
+    <div class="bank-stack">
+      {% if top_up_form %}
+        <section class="panel" aria-labelledby="top-up-heading">
+          <h2 id="top-up-heading">Top up</h2>
+          <form method="post" class="form-stack" action="{% url 'banking' %}">
+            {% csrf_token %}
+            {% include "components/form_fields.html" with form=top_up_form only %}
+            <button class="button button-bank" type="submit">Continue to demo checkout</button>
+          </form>
+          {% if pending_top_up %}<p class="auth-link"><a href="{% url 'top-up-checkout' pending_top_up.pk %}">Resume {{ pending_top_up.amount_minor|dh }} top-up</a></p>{% endif %}
+        </section>
+      {% endif %}
+      <section class="panel bank-information" aria-labelledby="verification-heading">
+        <div class="section-heading verification-heading">
+          <h2 id="verification-heading">Business verification</h2>
+          {% if requires_review and approved %}
+            {% include "components/status_badge.html" with status="agreed" label="Business and authority checked" only %}
+          {% elif requires_review %}
+            {% include "components/status_badge.html" with status="requested" label="Business verification needed" only %}
+          {% elif wallet %}
+            {% include "components/status_badge.html" with status="agreed" label="Verified in simulation" only %}
+          {% else %}
+            {% include "components/status_badge.html" with status="requested" label="Verification needed" only %}
+          {% endif %}
+        </div>
+        {% if requires_review and not approved %}
+          <p>Verify your business to activate this wallet.</p>
+          <div class="actions"><a class="button button-bank" href="{% url 'business-verification' %}">Business verification</a></div>
+        {% elif wallet %}
+          <p>Your demo wallet is ready for order payments.</p>
+        {% else %}
+          <p>Activate your wallet to try order payments with demo funds.</p>
+          <form method="post" action="{% url 'banking-verify' %}" class="actions">
+            {% csrf_token %}
+            <button class="button button-bank" type="submit">{% if requires_review %}Activate demo wallet{% else %}Simulate verification{% endif %}</button>
+          </form>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reviews for {{ supplier.name }} · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{{ supplier_profile_url }}">Supplier profile</a>
+<div class="supplier-reviews-page">
+  <header class="page-heading">
+    <div>
+      <h1>Reviews</h1>
+      <p>{{ supplier.name }}</p>
+    </div>
+  </header>
+  <section class="panel supplier-reviews" aria-label="Review list">
+    {% include "components/supplier_rating.html" with supplier=supplier only %}
+    {% include "components/supplier_review_list.html" with reviews=review_page.object_list examples=supplier.example_reviews only %}
+    {% if review_page.has_other_pages %}
+      <nav class="supplier-review-pagination" aria-label="Review pages">
+        <span class="muted">Page {{ review_page.number }} of {{ review_page.paginator.num_pages }}</span>
+        {% if review_page.has_previous %}
+          <a class="button button-secondary" href="?page={{ review_page.previous_page_number }}{% if supplier_query %}&amp;{{ supplier_query }}{% endif %}">Previous</a>
+        {% endif %}
+        {% if review_page.has_next %}
+          <a class="button button-secondary" href="?page={{ review_page.next_page_number }}{% if supplier_query %}&amp;{{ supplier_query }}{% endif %}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

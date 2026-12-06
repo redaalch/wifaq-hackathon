@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}Wallet top-up · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'banking' %}">Wallet</a>
+<header class="page-heading"><div><h1>Wallet top-up</h1><p>{{ membership.business.name }}</p></div></header>
+<section class="panel measure membership-panel" aria-labelledby="top-up-summary">
+  <div class="section-heading">
+    <h2 id="top-up-summary">{% if payment.status == 'pending' %}Choose how to pay{% else %}Top-up result{% endif %}</h2>
+    {% if payment.status == 'paid' %}
+      {% include "components/status_badge.html" with status="agreed" label="Added to wallet" only %}
+    {% elif payment.status == 'declined' %}
+      {% include "components/status_badge.html" with status="declined" label=payment.get_status_display only %}
+    {% else %}
+      {% include "components/status_badge.html" with status="requested" label="Test mode" only %}
+    {% endif %}
+  </div>
+  <p class="membership-price"><strong>{{ payment.amount_minor|dh }}</strong></p>
+  <dl class="detail-list">
+    <div><dt>Top-up reference</dt><dd>{{ payment.reference }}</dd></div>
+    {% if payment.method and payment.status != 'pending' %}
+      <div><dt>Payment method</dt><dd>{{ payment.get_method_display }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if payment.status == 'pending' %}
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "payments/methods.html" with payment=payment error=error only %}
+    </form>
+  {% elif payment.status == 'declined' %}
+    <p class="notice notice-error" role="status">Your wallet balance stayed the same.</p>
+    <div class="actions"><a class="button button-primary" href="{% url 'banking' %}#top-up-heading">Try another top-up</a></div>
+  {% else %}
+    <div class="actions"><a class="button button-primary" href="{% url 'banking' %}">Back to wallet</a></div>
+  {% endif %}
+</section>
+{% endblock %}

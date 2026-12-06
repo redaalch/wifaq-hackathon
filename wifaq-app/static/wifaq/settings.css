@@ -1,0 +1,46 @@
+.settings-stack { display: grid; gap: var(--space); }
+.settings-page-heading { flex-direction: row; align-items: center; }
+.settings-security-link { display: inline-flex; align-items: center; flex: none; min-block-size: 2.75rem; font-size: .875rem; font-weight: 650; }
+.settings-stack > section { scroll-margin-block-start: 5rem; }
+.settings-card-heading { display: flex; align-items: center; gap: var(--space-sm); }
+.settings-card-heading > div { min-inline-size: 0; }
+.settings-card-heading p { margin-block-start: .1875rem; }
+.settings-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.625rem;
+  block-size: 3.625rem;
+  overflow: hidden;
+  border-radius: var(--field-radius);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 1.0625rem;
+  font-weight: 720;
+}
+.settings-avatar { border-radius: 50%; }
+.settings-picture img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.settings-avatar img { object-fit: cover; }
+.settings-stack input[type="file"] { min-inline-size: 0; font-size: .875rem; }
+.settings-stack input[type="file"]::file-selector-button {
+  margin-inline-end: .5rem;
+  padding: .375rem .625rem;
+  border: 0;
+  border-radius: calc(var(--field-radius) - .25rem);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.settings-feedback { margin-block-start: var(--space-sm); color: var(--brand); font-size: .875rem; font-weight: 650; }
+.settings-signin { margin-block: var(--space-sm); overflow-wrap: anywhere; }
+.settings-password > summary {
+  display: list-item;
+  min-block-size: 2.75rem;
+  padding-block: .625rem;
+  color: var(--brand);
+  font-weight: 650;
+  cursor: pointer;
+}
+.settings-password > form { margin-block-start: .5rem; }

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Add a listing · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'directory' %}">My listings</a>
+<header class="page-heading"><h1>Add a listing</h1></header>
+<form method="post" enctype="multipart/form-data" class="panel form-stack measure page-form">
+  {% csrf_token %}
+  {% include "components/form_fields.html" %}
+  <button class="button button-primary">Publish listing</button>
+</form>
+{% endblock %}

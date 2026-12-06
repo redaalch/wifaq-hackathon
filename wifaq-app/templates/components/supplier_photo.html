@@ -1,0 +1,11 @@
+{% if supplier.has_logo %}
+  <img class="supplier-image supplier-logo" src="{% url 'supplier-logo' supplier.pk %}" alt="" width="120" height="120" loading="lazy">
+{% elif supplier.has_photo %}
+  <img class="supplier-image" src="{% url 'supplier-photo' supplier.pk %}" alt="" width="120" height="120" loading="lazy">
+{% elif profile.demo_key %}
+  <span class="supplier-image supplier-demo-image" data-supplier-photo="{{ profile.demo_key }}" aria-hidden="true"></span>
+{% else %}
+  <span class="supplier-image supplier-image-placeholder" aria-hidden="true">
+    {% include "components/icon.html" with name="catalog" size=28 only %}
+  </span>
+{% endif %}

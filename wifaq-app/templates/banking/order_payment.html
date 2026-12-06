@@ -1,0 +1,79 @@
+{% load wifaq_money %}
+<section class="panel bank-information order-payment" aria-labelledby="payment-heading">
+  <div class="section-heading">
+    <h2 id="payment-heading">Order payment</h2>
+    <span class="bank-mode">Simulated banking</span>
+  </div>
+  <div class="payment-layout">
+    <div>
+      <p class="payment-counterparty">Supplier <strong>{{ order.supplier.name }}</strong></p>
+      {% if dispute_open %}
+        <p>Payment is paused while the dispute is open.</p>
+      {% elif delivery.status == 'resolved' %}
+        {% if delivery.accepted_quantity %}
+          <p>Support accepted {{ delivery.accepted_quantity }} of {{ order.quantity }}.</p>
+        {% else %}
+          <p>Support closed the dispute with no payment due.</p>
+        {% endif %}
+      {% elif delivery.count_final %}
+        <p>{{ delivery.accepted_quantity }} of {{ order.quantity }} accepted</p>
+      {% elif delivery.status == 'disputed' %}
+        <p>Payment is paused until both sides agree on the delivery count.</p>
+      {% else %}
+        <p>Both businesses must agree on the delivery count before payment.</p>
+      {% endif %}
+    </div>
+    <dl class="payment-amounts">
+      {% if payment and payment.settled_minor is not None %}
+        {% if payment.settled_minor %}
+          <div class="payment-total payment-paid"><dt>Paid in simulation</dt><dd>{{ payment.settled_minor|dh_amount }} <small>DH</small></dd>{% include "components/icon.html" with name="check" size=22 only %}</div>
+        {% endif %}
+        <div{% if not payment.settled_minor %} class="payment-total"{% endif %}><dt>Returned to shop</dt><dd>{{ payment.returned_minor|dh }}</dd></div>
+        <div><dt>Payment reference</dt><dd>{{ payment.reference }}</dd></div>
+      {% else %}
+        <div><dt>Reserved for this order</dt><dd>{% if payment %}{{ payment.reserved_minor|dh }}{% else %}{{ 0|dh }}{% endif %}</dd></div>
+        {% if delivery.count_final and not dispute_open %}
+          <div class="payment-total"><dt>Amount to pay</dt><dd>{{ delivery.agreed_minor|dh_amount }} <small>DH</small></dd></div>
+        {% endif %}
+      {% endif %}
+    </dl>
+  </div>
+  {% if is_supplier and membership.is_owner and payment.settled_minor %}
+    <div class="actions"><a class="button button-bank" href="{% url 'supplier-payout' order.pk %}">View supplier payout</a></div>
+  {% endif %}
+  {% if not dispute_open %}
+  {% if not payment or payment.settled_minor is None %}
+    {% if payment_verification_needed %}
+      <div class="actions"><a class="button button-bank" href="{% url 'business-verification' %}">Complete business verification</a></div>
+    {% elif waiting_for_payee and is_supplier and membership.is_owner %}
+      <div class="actions"><a class="button button-bank" href="{% url 'banking' %}">Verify demo wallet</a></div>
+    {% elif waiting_for_payee %}
+      <p class="payment-note">The supplier needs an active demo wallet to receive payment.</p>
+    {% elif can_pay and delivery.status != 'disputed' %}
+      {% if not buyer_wallet %}
+        <div class="actions"><a class="button button-bank" href="{% url 'banking' %}">Verify demo wallet</a></div>
+      {% elif not payment %}
+        {% if buyer_wallet.available_minor >= delivery.reservation_minor %}
+          <form class="actions" method="post" action="{% url 'payment-reserve' order.pk %}">
+            {% csrf_token %}
+            <button class="button button-bank" type="submit">Reserve {{ delivery.reservation_minor|dh }}</button>
+          </form>
+        {% else %}
+          <div class="actions"><a class="button button-bank" href="{% url 'banking' %}">Add demo funds</a></div>
+          <p class="payment-note">You need {{ delivery.reservation_minor|dh }} to reserve this order. You have {{ buyer_wallet.available_minor|dh }} available.</p>
+        {% endif %}
+      {% elif delivery.count_final %}
+        <form class="actions" method="post" action="{% url 'payment-approve' order.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ delivery.version }}">
+          <button class="button button-bank" type="submit">
+            {% if delivery.accepted_quantity %}Approve {{ delivery.agreed_minor|dh }}{% else %}Release reservation{% endif %}
+          </button>
+        </form>
+      {% endif %}
+    {% elif payment and delivery.count_final %}
+      <p class="payment-note">Waiting for the shop owner’s approval.</p>
+    {% endif %}
+  {% endif %}
+  {% endif %}
+</section>

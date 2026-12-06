@@ -1,0 +1,36 @@
+{% load static %}
+<section class="landing-example" aria-labelledby="example-heading" data-payment-example data-unit-price="60">
+  <div class="landing-example-intro">
+    <h2 id="example-heading">Try a delivery settlement</h2>
+    <p>10 cartons of milk at 60 DH each. Any funds left after payment return to the shop.</p>
+  </div>
+  <div class="landing-receipt">
+    <dl class="landing-totals">
+      <div class="landing-reservation"><dt>Reserved for the order</dt><dd>600 DH</dd></div>
+    </dl>
+    <div class="landing-cartons" aria-hidden="true">
+      {% for carton in "0123456789" %}
+        <span{% if forloop.counter <= accepted %} class="is-counted"{% endif %}>{% include "components/icon.html" with name="check" size=14 only %}</span>
+      {% endfor %}
+    </div>
+    <div class="landing-count">
+      <label id="example-count-label" for="example-count">Agreed delivery count</label>
+      <span data-agreed-count>{{ accepted }} of 10</span>
+    </div>
+    <fieldset class="landing-adjustment" aria-labelledby="example-count-label" disabled>
+      <div class="landing-range">
+        <button class="button button-secondary" type="button" data-count-down aria-label="Decrease agreed delivery count" aria-controls="example-count">−</button>
+        <input type="range" id="example-count" min="0" max="10" value="{{ accepted }}" aria-describedby="example-note">
+        <button class="button button-secondary" type="button" data-count-up aria-label="Increase agreed delivery count" aria-controls="example-count">+</button>
+      </div>
+      <div class="landing-range-scale" aria-hidden="true"><span>0 cartons</span><span>10 cartons</span></div>
+    </fieldset>
+    <noscript><p class="field-help">Enable JavaScript to adjust the delivery count.</p></noscript>
+    <dl class="landing-totals landing-settlement" aria-live="polite">
+      <div><dt>Pay the supplier</dt><dd data-payable>{{ payable }} DH</dd></div>
+      <div><dt>Return to the shop</dt><dd data-returned>{{ returned }} DH</dd></div>
+    </dl>
+    <p class="field-help landing-example-note" id="example-note">Example amounts shown after both sides agree and the shop owner approves.</p>
+  </div>
+</section>
+<script src="{% static 'wifaq/delivery-settlement-example.js' %}" defer></script>

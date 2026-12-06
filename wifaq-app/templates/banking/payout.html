@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}Supplier payout · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'billing' %}">Payouts</a>
+<header class="page-heading wallet-heading">
+  <div><h1>Supplier payout</h1><p>{{ payment.order.item_name }} · {{ payment.order.reference }}</p></div>
+  <span class="bank-mode">Simulated banking</span>
+</header>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+<section class="panel measure membership-panel" aria-labelledby="payout-heading">
+  <div class="section-heading">
+    <h2 id="payout-heading">Order funds</h2>
+    {% if not latest %}
+      {% include "components/status_badge.html" with status="agreed" label="In wallet" only %}
+    {% elif latest.status == 'pending' %}
+      {% include "components/status_badge.html" with status="requested" label=latest.get_status_display only %}
+    {% elif latest.status == 'failed' %}
+      {% include "components/status_badge.html" with status="declined" label=latest.get_status_display only %}
+    {% else %}
+      {% include "components/status_badge.html" with status="agreed" label=latest.get_status_display only %}
+    {% endif %}
+  </div>
+  <p class="membership-price"><strong>{{ payment.settled_minor|dh }}</strong></p>
+  <dl class="detail-list">
+    <div><dt>Shop</dt><dd>{{ payment.order.buyer.name }}</dd></div>
+    <div><dt>Order</dt><dd><a href="{% url 'order' payment.order_id %}#payment-heading">{{ payment.order.reference }}</a></dd></div>
+    <div><dt>Settlement reference</dt><dd>{{ payment.reference }}</dd></div>
+    {% if latest %}<div><dt>Payout reference</dt><dd>{{ latest.reference }}</dd></div>{% endif %}
+  </dl>
+  {% if latest.status == 'pending' %}
+    <p class="field-help">The wallet amount is set aside until the simulated payout completes.</p>
+    <form method="post" class="actions split-actions">
+      {% csrf_token %}
+      <input type="hidden" name="payout" value="{{ latest.pk }}">
+      <button class="button button-primary" name="action" value="deposited" type="submit">Simulate deposit</button>
+      <button class="button button-secondary" name="action" value="failed" type="submit">Simulate payout failure</button>
+    </form>
+  {% elif latest.status == 'deposited' %}
+    <p class="field-help">Use the payout reference to match this simulated deposit to the order.</p>
+  {% else %}
+    {% if latest %}<p class="field-help">The failed payout was returned to your wallet.</p>{% endif %}
+    <form method="post" class="actions">
+      {% csrf_token %}
+      {{ payout_request.request_key }}
+      <button class="button button-primary" name="action" value="request" type="submit">{% if latest %}Retry payout{% else %}Request payout{% endif %}</button>
+    </form>
+  {% endif %}
+</section>
+{% if attempts %}
+  <section class="panel measure delivery-history" aria-labelledby="payout-history">
+    <h2 id="payout-history">Payout activity</h2>
+    <ul class="record-list">
+      {% for attempt in attempts %}
+        {% include "banking/transaction_row.html" with title=attempt.get_status_display reference=attempt.reference occurred_at=attempt.decided_at|default:attempt.requested_at amount=payment.settled_minor only %}
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

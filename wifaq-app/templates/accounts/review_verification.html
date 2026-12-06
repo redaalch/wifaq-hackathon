@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ case.reference }} · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'verification-queue' %}">Verification queue</a>
+<header class="page-heading"><div><p class="eyebrow">{{ case.reference }}</p><h1>Review verification</h1><p>{{ case.get_status_display }}</p></div></header>
+<div class="verification-stack measure">
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <section class="panel" aria-labelledby="application-heading">
+    <h2 id="application-heading">Business application</h2>
+    <dl class="detail-list">
+      <div><dt>Wifaq business</dt><dd>{{ case.business.name }}</dd></div>
+      <div><dt>Legal name</dt><dd>{{ case.legal_name }}</dd></div>
+      <div><dt>Applicant</dt><dd>{% if case.applicant %}{{ case.applicant.email|default:case.applicant.username }}{% else %}Account removed{% endif %}</dd></div>
+      <div><dt>Verification route</dt><dd>{{ case.get_route_display }}</dd></div>
+      {% if case.registration_number %}<div><dt>Registration number</dt><dd>{{ case.registration_number }}</dd></div>{% endif %}
+      {% if case.registration_court %}<div><dt>Registration court</dt><dd>{{ case.registration_court }}</dd></div>{% endif %}
+      {% if case.ice %}<div><dt>ICE</dt><dd>{{ case.ice }}</dd></div>{% endif %}
+    </dl>
+    {% if case.status == 'pending' %}
+      <p class="verification-help">
+        {% if case.route == 'rc' %}
+          Check the legal name, registration number, court, and ICE as applicable through
+          <a href="https://www.ompic.ma/fr/services-rcc" rel="noreferrer">OMPIC DirectInfo</a>.
+        {% elif case.route == 'rnae' %}
+          Verify the registration certificate through the
+          <a href="https://rabat.eregulations.org/procedure/182/138" rel="noreferrer">official auto-entrepreneur process</a>.
+        {% else %}
+          Confirm the legal business, the applicant’s authority, and discount eligibility through an authorized CIH channel. Any updates to the verification file go through CIH.
+        {% endif %}
+        Record separate references for the business and authority checks.
+      </p>
+    {% endif %}
+  </section>
+  {% if case.reviewed_at %}
+    <section class="panel" aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Review record</h2>
+      <dl class="detail-list">
+        <div><dt>Reviewed</dt><dd>{{ case.reviewed_at|date:"j M Y, H:i" }}</dd></div>
+        {% if case.registration_reference %}<div><dt>Business check reference</dt><dd>{{ case.registration_reference }}</dd></div>{% endif %}
+        {% if case.authority_reference %}<div><dt>Authority check reference</dt><dd>{{ case.authority_reference }}</dd></div>{% endif %}
+        {% if case.cih_offer_confirmed %}<div><dt>CIH demo discount</dt><dd>Eligibility recorded</dd></div>{% endif %}
+      </dl>
+      {% if case.review_note %}<p class="verification-help">{{ case.review_note }}</p>{% endif %}
+      {% if case.revoked_at %}<p class="notice notice-error">{{ case.revoked_at|date:"j M Y, H:i" }} · {{ case.revocation_note }}</p>{% endif %}
+    </section>
+  {% endif %}
+  {% if documents or document_form %}
+    <section class="panel" aria-labelledby="documents-heading">
+      <h2 id="documents-heading">Supporting documents</h2>
+      {% if documents %}
+        <ul class="record-list">
+          {% for document in documents %}
+            <li><div class="record"><span class="record-main">
+              <strong>{{ document.label }}</strong>
+              {% if document.note %}<span>{{ document.note }}</span>{% endif %}
+              <span>{% if document.uploaded_at %}Received {{ document.uploaded_at|date:"j M Y, H:i" }}{% elif document == waiting_document %}Awaiting document{% else %}Request closed{% endif %}</span>
+              {% if document.uploaded_at %}<a href="{% url 'download-verification-document' document.pk %}">Download PDF</a>{% endif %}
+            </span></div></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if document_form %}
+        <p class="verification-help">Request a fictional PDF if the registry record or the applicant’s authority needs more evidence.</p>
+        <form method="post" class="form-stack" action="{% url 'request-verification-document' case.pk %}">
+          {% csrf_token %}
+          {% include "components/form_fields.html" with form=document_form only %}
+          <button class="button button-secondary" type="submit">Request supporting document</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if form %}
+    <section class="panel" aria-labelledby="review-heading">
+      <h2 id="review-heading">{% if case.status == 'verified' %}Withdraw verification{% else %}Review decision{% endif %}</h2>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% include "components/form_fields.html" %}
+        <button class="button button-primary" type="submit">Save decision</button>
+      </form>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

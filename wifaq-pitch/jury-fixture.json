@@ -1,0 +1,302 @@
+{
+  "meta": {
+    "fixture": "wifaq_pitch_rehearsal",
+    "simulated": true,
+    "currency": "MAD",
+    "money_unit": "centimes",
+    "schema_version": 1,
+    "notes": "Fictional local stage data. One milk request ready for acceptance and one separate disputed order with demo funds reserved."
+  },
+  "businesses": [
+    {
+      "id": "shop-ifrane",
+      "name": "Ifrane Corner Shop",
+      "business_type": "shop",
+      "city": "Ifrane",
+      "delivery_zones": [],
+      "verification_status": "verified_in_simulation",
+      "fictional": true
+    },
+    {
+      "id": "sup-atlas",
+      "name": "Atlas Dairy Supply",
+      "business_type": "supplier",
+      "city": "Azrou",
+      "delivery_zones": [
+        "Ifrane",
+        "Azrou"
+      ],
+      "verification_status": "verified_in_simulation",
+      "fictional": true
+    },
+    {
+      "id": "sup-middle",
+      "name": "Middle Atlas Grocers",
+      "business_type": "supplier",
+      "city": "Azrou",
+      "delivery_zones": [
+        "Ifrane",
+        "Azrou",
+        "Timahdite"
+      ],
+      "verification_status": "verification_needed",
+      "fictional": true
+    },
+    {
+      "id": "sup-cedar",
+      "name": "Cedar Beverage Supply",
+      "business_type": "supplier",
+      "city": "Ifrane",
+      "delivery_zones": [
+        "Ifrane",
+        "Azrou"
+      ],
+      "verification_status": "verification_needed",
+      "fictional": true
+    },
+    {
+      "id": "shop-cedar",
+      "name": "Cedar Market",
+      "business_type": "shop",
+      "city": "Ifrane",
+      "delivery_zones": [],
+      "verification_status": "verified_in_simulation",
+      "fictional": true
+    }
+  ],
+  "users": [
+    {
+      "id": "user-shop-ifrane",
+      "username": "shop_ifrane_demo",
+      "business_id": "shop-ifrane",
+      "role": "shop_owner",
+      "email": "shop-ifrane@example.invalid",
+      "active": true
+    },
+    {
+      "id": "user-sup-atlas",
+      "username": "sup_atlas_demo",
+      "business_id": "sup-atlas",
+      "role": "supplier",
+      "email": "sup-atlas@example.invalid",
+      "active": true
+    },
+    {
+      "id": "user-sup-middle",
+      "username": "sup_middle_demo",
+      "business_id": "sup-middle",
+      "role": "supplier",
+      "email": "sup-middle@example.invalid",
+      "active": true
+    },
+    {
+      "id": "user-sup-cedar",
+      "username": "sup_cedar_demo",
+      "business_id": "sup-cedar",
+      "role": "supplier",
+      "email": "sup-cedar@example.invalid",
+      "active": true
+    },
+    {
+      "id": "user-receiver-ifrane",
+      "username": "ifrane_receiver_demo",
+      "business_id": "shop-ifrane",
+      "role": "shop_receiver",
+      "email": "ifrane-receiver@example.invalid",
+      "active": true
+    },
+    {
+      "id": "user-shop-cedar",
+      "username": "cedar_pitch_demo",
+      "business_id": "shop-cedar",
+      "role": "shop_owner",
+      "email": "cedar-market@example.invalid",
+      "active": true
+    }
+  ],
+  "listings": [
+    {
+      "id": "listing-milk",
+      "supplier_id": "sup-atlas",
+      "product_name": "Milk",
+      "unit": "carton",
+      "unit_price_centimes": 6000,
+      "category": "Dairy",
+      "active": true,
+      "source": "reference_screenshot"
+    },
+    {
+      "id": "listing-butter",
+      "supplier_id": "sup-atlas",
+      "product_name": "Butter",
+      "unit": "pack",
+      "unit_price_centimes": 2900,
+      "category": "Dairy",
+      "active": true,
+      "source": "reference_screenshot"
+    },
+    {
+      "id": "listing-yogurt",
+      "supplier_id": "sup-atlas",
+      "product_name": "Yogurt",
+      "unit": "tray",
+      "unit_price_centimes": 3800,
+      "category": "Dairy",
+      "active": true,
+      "source": "reference_screenshot"
+    },
+    {
+      "id": "listing-couscous",
+      "supplier_id": "sup-middle",
+      "product_name": "Couscous",
+      "unit": "box",
+      "unit_price_centimes": 4200,
+      "category": "Dry goods",
+      "active": true,
+      "source": "reference_screenshot"
+    },
+    {
+      "id": "listing-eggs",
+      "supplier_id": "sup-middle",
+      "product_name": "Eggs",
+      "unit": "tray",
+      "unit_price_centimes": 3600,
+      "category": "Fresh food",
+      "active": true,
+      "source": "reference_screenshot"
+    },
+    {
+      "id": "listing-water",
+      "supplier_id": "sup-cedar",
+      "product_name": "Mineral water",
+      "unit": "case",
+      "unit_price_centimes": 3200,
+      "category": "Beverages",
+      "active": true,
+      "source": "reference_screenshot"
+    }
+  ],
+  "wallets": [
+    {
+      "id": "wallet-shop-ifrane",
+      "business_id": "shop-ifrane",
+      "currency": "MAD",
+      "available_centimes": 0,
+      "reserved_centimes": 0,
+      "simulated": true
+    },
+    {
+      "id": "wallet-sup-atlas",
+      "business_id": "sup-atlas",
+      "currency": "MAD",
+      "available_centimes": 0,
+      "reserved_centimes": 0,
+      "simulated": true
+    },
+    {
+      "id": "wallet-sup-middle",
+      "business_id": "sup-middle",
+      "currency": "MAD",
+      "available_centimes": 0,
+      "reserved_centimes": 0,
+      "simulated": true
+    },
+    {
+      "id": "wallet-sup-cedar",
+      "business_id": "sup-cedar",
+      "currency": "MAD",
+      "available_centimes": 0,
+      "reserved_centimes": 0,
+      "simulated": true
+    },
+    {
+      "id": "wallet-shop-cedar",
+      "business_id": "shop-cedar",
+      "currency": "MAD",
+      "available_centimes": 0,
+      "reserved_centimes": 60000,
+      "simulated": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "WF-76697289",
+      "shop_id": "shop-ifrane",
+      "supplier_id": "sup-atlas",
+      "listing_id": "listing-milk",
+      "product_name": "Milk",
+      "unit": "carton",
+      "quantity_ordered": 10,
+      "unit_price_centimes": 6000,
+      "order_total_centimes": 60000,
+      "status": "requested",
+      "created_at": "2026-12-05T09:00:00+00:00",
+      "delivery_status": "not_started",
+      "delivery_version": 0,
+      "accepted_quantity": null,
+      "outstanding_quantity": null,
+      "agreed_amount_centimes": null,
+      "payment_status": "not_reserved",
+      "simulated": true
+    },
+    {
+      "id": "WF-D15C0001",
+      "shop_id": "shop-cedar",
+      "supplier_id": "sup-atlas",
+      "listing_id": "listing-milk",
+      "product_name": "Milk",
+      "unit": "carton",
+      "quantity_ordered": 10,
+      "unit_price_centimes": 6000,
+      "order_total_centimes": 60000,
+      "status": "accepted",
+      "created_at": "2026-12-05T09:00:00+00:00",
+      "delivery_status": "disputed",
+      "delivery_version": 1,
+      "accepted_quantity": 8,
+      "outstanding_quantity": 2,
+      "agreed_amount_centimes": 48000,
+      "payment_status": "reserved",
+      "simulated": true
+    }
+  ],
+  "settlements": [],
+  "expenses": [],
+  "ledger_entries": [],
+  "delivery_events": [
+    {
+      "order_id": "WF-D15C0001",
+      "actor_id": "user-shop-cedar",
+      "type": "shop_reported_count",
+      "version": 1,
+      "quantity": 8,
+      "created_at": "2026-12-05T10:00:00+00:00"
+    },
+    {
+      "order_id": "WF-D15C0001",
+      "actor_id": "user-sup-atlas",
+      "type": "supplier_requested_recount",
+      "version": 1,
+      "quantity": 8,
+      "created_at": "2026-12-05T10:00:00+00:00"
+    }
+  ],
+  "reservations": [
+    {
+      "order_id": "WF-D15C0001",
+      "wallet_id": "wallet-shop-cedar",
+      "status": "reserved",
+      "initial_amount_centimes": 60000,
+      "remaining_amount_centimes": 60000
+    }
+  ],
+  "topups": [
+    {
+      "id": "topup-cedar-dispute",
+      "wallet_id": "wallet-shop-cedar",
+      "status": "confirmed",
+      "amount_centimes": 60000,
+      "confirmed_at": "2026-12-05T10:00:00+00:00"
+    }
+  ]
+}

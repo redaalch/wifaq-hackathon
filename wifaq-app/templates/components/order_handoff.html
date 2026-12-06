@@ -1,0 +1,20 @@
+{% if handoff_checked_in_at or can_issue_handoff or can_scan_handoff %}
+  <div class="order-handoff">
+    {% if handoff_checked_in_at %}
+      {% include "components/status_badge.html" with status="agreed" label="Shop checked in" only %}
+      <p class="field-help">{{ handoff_checked_in_at|date:"j M Y, H:i" }}</p>
+    {% elif can_issue_handoff %}
+      {% if handoff_code_active %}
+        <p class="field-help">Waiting for the shop to check in. Generating a new QR replaces the current code.</p>
+      {% else %}
+        <p class="field-help">Show a one-time QR to the shop when you hand over the order.</p>
+      {% endif %}
+      <form action="{% url 'delivery-qr' order.pk %}" method="post">
+        {% csrf_token %}
+        <button class="button button-secondary" type="submit">{% if handoff_code_active %}Generate new delivery QR{% else %}Generate delivery QR{% endif %}</button>
+      </form>
+    {% elif can_scan_handoff %}
+      <a class="button button-secondary" href="{% url 'delivery-check-in' order.pk %}">Scan delivery QR</a>
+    {% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ supplier.name }} · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{{ supplier_directory_url }}">{% if membership.business.kind == 'shop' %}Suppliers{% else %}My listings{% endif %}</a>
+<div class="supplier-profile-layout">
+  <header class="panel supplier-intro">
+    <div class="supplier-identity">
+      {% include "components/supplier_photo.html" with supplier=supplier profile=profile only %}
+      <div>
+        <h1>{{ supplier.name }}</h1>
+        <p class="muted">{{ supplier.city }}{% if profile.demo_key %} · Demo supplier{% endif %}</p>
+        {% if supplier.is_verified %}
+          {% include "components/status_badge.html" with status="agreed" label="Business verified" only %}
+        {% elif not profile.demo_key %}
+          {% include "components/status_badge.html" with status="requested" label="Business unverified" only %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="supplier-trust">
+      {% include "components/supplier_rating.html" with supplier=supplier only %}
+      {% if supplier.completed_count %}
+        <span>{{ supplier.completed_count }} completed demo order{{ supplier.completed_count|pluralize }}</span>
+      {% endif %}
+    </div>
+    {% if profile.about or profile.delivery_area %}
+      <div class="supplier-about">
+        {% if profile.about %}<p>{{ profile.about|linebreaksbr }}</p>{% endif %}
+        {% if profile.delivery_area %}<p><strong>Delivers to</strong> {{ profile.delivery_area }}</p>{% endif %}
+      </div>
+    {% endif %}
+    {% if profile.business_phone or profile.business_email or profile.pickup_address %}
+      <section class="supplier-contact" aria-labelledby="supplier-contact">
+        <h2 id="supplier-contact">Business contact</h2>
+        {% if profile.demo_key %}<p class="field-help">Sample contact details</p>{% endif %}
+        <dl class="detail-list">
+          {% if profile.business_phone %}
+            <div><dt>Phone</dt><dd>
+              {% with number=profile.dialable_phone %}
+                {% if number %}<a href="tel:{{ number }}">{{ profile.business_phone }}</a>{% else %}{{ profile.business_phone }}{% endif %}
+              {% endwith %}
+            </dd></div>
+          {% endif %}
+          {% if profile.business_email %}
+            <div><dt>Email</dt><dd><a href="mailto:{{ profile.business_email|urlencode:'@' }}">{{ profile.business_email }}</a></dd></div>
+          {% endif %}
+          {% if profile.pickup_address %}
+            <div><dt>Address</dt><dd>{{ profile.pickup_address|linebreaksbr }}</dd></div>
+          {% endif %}
+        </dl>
+      </section>
+    {% endif %}
+    {% if can_edit_profile %}
+      <a class="button button-secondary" href="{% url 'edit-supplier-profile' %}">Edit profile</a>
+    {% endif %}
+  </header>
+
+  <section class="panel supplier-reviews" aria-labelledby="supplier-reviews">
+    <header class="supplier-review-heading">
+      <h2 id="supplier-reviews">Reviews</h2>
+      <a class="button button-secondary" href="{% url 'supplier-reviews' supplier.pk %}{% if supplier_query %}?{{ supplier_query }}{% endif %}">See all reviews</a>
+    </header>
+    {% include "components/supplier_review_list.html" with reviews=reviews examples=supplier.example_reviews only %}
+  </section>
+
+  <section class="supplier-products" aria-labelledby="supplier-products">
+    <h2 id="supplier-products">Products</h2>
+    {% include "components/product_catalog.html" with listings=listings on_supplier_profile=True only %}
+  </section>
+</div>
+{% endblock %}

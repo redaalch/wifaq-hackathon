@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dispute queue · Wifaq{% endblock %}
+{% block main %}
+<header class="page-heading"><div><h1>Dispute queue</h1></div></header>
+<section class="panel" aria-label="Delivery dispute queue">
+  <ul class="record-list">
+    {% for ticket in tickets %}
+      <li class="record queue-record">
+        <div class="record-main">
+          <strong>{{ ticket.order.item_name }} · {{ ticket.reference }}</strong>
+          <span>{{ ticket.order.reference }} · {{ ticket.status_label }} · {{ ticket.opened_at|date:"j M, H:i" }}</span>
+        </div>
+        {% if ticket.reviewer_id %}
+          <a class="button button-secondary" href="{% url 'support-dispute' ticket.pk %}">Open ticket</a>
+        {% else %}
+          <form method="post" action="{% url 'support-claim-dispute' ticket.pk %}">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">Claim ticket</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="empty">No tickets to review.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

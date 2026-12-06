@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delivery QR · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'order' order.pk %}">Back to order</a>
+<header class="page-heading">
+  <div>
+    <h1>Delivery QR</h1>
+    <p>{{ order.reference }} · {{ order.item_name }} · {{ order.buyer.name }}</p>
+  </div>
+</header>
+<section class="panel measure handoff-code" aria-label="One-time delivery code">
+  <p>At handover, ask the shop to open this order and choose <strong>Scan delivery QR</strong>.</p>
+  <img class="handoff-qr" src="{{ qr_image }}" alt="QR for delivery check-in on order {{ order.reference }}" width="256" height="256">
+  <dl class="handoff-code-details">
+    <div><dt>Code to type</dt><dd>{{ display_code }}</dd></div>
+    <div><dt>Expires</dt><dd><time datetime="{{ expires_at|date:'c' }}">{{ expires_at|date:"j M Y, H:i" }}</time></dd></div>
+  </dl>
+  <p class="field-help">Each code records one check-in. The shop counts the items after scanning.</p>
+  <a class="button button-primary" href="{% url 'order' order.pk %}">Check order status</a>
+</section>
+{% endblock %}

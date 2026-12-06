@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}{{ ticket.reference }} · Wifaq{% endblock %}
+{% block main %}
+{% if is_reviewer %}
+  <a class="back-link" href="{% url 'support-disputes' %}">Back to dispute queue</a>
+{% else %}
+  <a class="back-link" href="{% url 'order' order.pk %}">Back to order</a>
+{% endif %}
+<header class="page-heading status-heading">
+  <div>
+    <h1>Delivery dispute</h1>
+    <p>{{ ticket.reference }} · {{ order.item_name }} · {{ order.reference }}</p>
+    {% if is_reviewer %}<p>{{ order.buyer.name }} and {{ order.supplier.name }}</p>{% endif %}
+  </div>
+  {% if resolution %}
+    {% include "components/status_badge.html" with status="resolved" label=ticket.status_label only %}
+  {% else %}
+    {% include "components/status_badge.html" with status="disputed" label=ticket.status_label only %}
+  {% endif %}
+</header>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{% if resolution %}
+  <section class="panel dispute-resolution" aria-labelledby="resolution-heading">
+    <h2 id="resolution-heading">Support decision</h2>
+    <p class="field-help"><time datetime="{{ resolution.resolved_at|date:'c' }}">{{ resolution.resolved_at|date:"j M, H:i" }}</time></p>
+    <p class="dispute-copy">{{ resolution.reason|linebreaksbr }}</p>
+    <dl class="detail-list">
+      <div><dt>Quantity accepted</dt><dd>{{ resolution.accepted_quantity }} of {{ order.quantity }}</dd></div>
+      {% if resolution.payment %}
+        <div><dt>Paid to supplier in simulation</dt><dd>{{ resolution.payment.settled_minor|dh }}</dd></div>
+        <div><dt>Returned to shop</dt><dd>{{ resolution.payment.returned_minor|dh }}</dd></div>
+        <div><dt>Payment reference</dt><dd>{{ resolution.payment.reference }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if not resolution.payment %}
+      <p class="field-help">This order had no reserved funds when support decided the case.{% if resolution.accepted_quantity %} The accepted amount is payable from the order.{% endif %}</p>
+    {% endif %}
+  </section>
+{% endif %}
+<div class="dispute-layout">
+  <div class="dispute-stack">
+    <section class="panel" aria-labelledby="report-heading">
+      <h2 id="report-heading">Delivery report</h2>
+      <p class="field-help">{{ ticket.get_opened_side_display }} · {{ ticket.opened_at|date:"j M, H:i" }}</p>
+      <p class="dispute-copy">{{ ticket.reason|linebreaksbr }}</p>
+      {% if ticket.reported_quantity is not None %}
+        <p class="field-help">{{ ticket.reported_quantity }} of {{ order.quantity }} in the original report · Count version {{ ticket.delivery_version }}</p>
+      {% endif %}
+    </section>
+    <section class="panel" aria-labelledby="thread-heading">
+      <h2 id="thread-heading">Messages</h2>
+      <p class="field-help">Both businesses and Wifaq support can read these messages.</p>
+      {% if messages_in_ticket %}
+        <ol class="record-list dispute-thread">
+          {% for entry in messages_in_ticket %}
+            <li class="dispute-message">
+              <div class="dispute-thread-meta">
+                <strong>{{ entry.get_sender_display }}</strong>
+                <span class="field-help">{{ entry.created_at|date:"j M, H:i" }}</span>
+              </div>
+              <p class="dispute-copy">{{ entry.body|linebreaksbr }}</p>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty">No replies yet.</p>
+      {% endif %}
+      {% if not resolution %}
+        <form method="post" class="form-stack" action="{% if is_reviewer %}{% url 'support-dispute' ticket.pk %}{% else %}{% url 'dispute-reply' order.pk %}{% endif %}">
+          {% csrf_token %}
+          {% include "components/form_fields.html" with form=message_form only %}
+          <button class="button button-primary" type="submit">Send message</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">Video evidence</h2>
+    <p class="field-help">The business that uploads a video and the assigned reviewer can view it.</p>
+    <dl class="detail-list">
+      {% for clip in clips %}
+        <div>
+          <dt>{{ clip.label }}</dt>
+          <dd>
+            {% if clip.file and clip.can_download %}
+              {% if is_reviewer %}
+                <a href="{% url 'support-dispute-video' ticket.pk clip.side %}" aria-label="Download {{ clip.label|lower }} video">Download video</a>
+              {% else %}
+                <a href="{% url 'dispute-video' order.pk clip.side %}" aria-label="Download {{ clip.label|lower }} video">Download video</a>
+              {% endif %}
+            {% elif clip.file %}
+              Submitted
+            {% else %}
+              Awaiting upload
+            {% endif %}
+          </dd>
+        </div>
+      {% endfor %}
+    </dl>
+    {% if request_clip %}
+      <p class="dispute-copy">{% if membership.business.kind == 'supplier' %}Show what you packed and how you sealed the package.{% else %}Film the intact seal, then show the package opening and the item count.{% endif %}</p>
+      <form method="post" enctype="multipart/form-data" class="form-stack" action="{% url 'dispute-upload' order.pk %}">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=video_form only %}
+        <button class="button button-secondary" type="submit">Attach video</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% if can_resolve %}
+  <section class="panel dispute-decision" id="decision" aria-labelledby="decision-heading">
+    <div class="section-heading">
+      <h2 id="decision-heading">{% if preview %}Confirm support decision{% else %}Resolve dispute{% endif %}</h2>
+      <span class="bank-mode">Simulated banking</span>
+    </div>
+    {% if preview %}
+      <p class="dispute-copy">{{ preview.reason|linebreaksbr }}</p>
+      <dl class="detail-list">
+        <div><dt>Quantity accepted</dt><dd>{{ preview.quantity }} of {{ order.quantity }}</dd></div>
+        {% if reservation %}
+          <div><dt>Pay supplier</dt><dd>{{ preview.amount|dh }}</dd></div>
+          <div><dt>Return to shop</dt><dd>{{ preview.returned|dh }}</dd></div>
+        {% else %}
+          <div><dt>Amount accepted</dt><dd>{{ preview.amount|dh }}</dd></div>
+        {% endif %}
+      </dl>
+      <p class="field-help">
+        This closes the ticket and shares the decision with both businesses.
+        {% if reservation %}The displayed amounts will move in the demo wallets.{% else %}There are no reserved funds to move.{% endif %}
+      </p>
+      <form method="post" class="actions split-actions" action="{% url 'support-resolve-dispute' ticket.pk %}#decision">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="{{ preview.quantity }}">
+        <textarea name="reason" hidden>{{ preview.reason }}</textarea>
+        <button class="button button-primary" name="action" value="confirm">Confirm decision</button>
+        <button class="button button-secondary" name="action" value="edit">Edit decision</button>
+      </form>
+    {% else %}
+      {% if reservation %}
+        <p class="field-help">{{ reservation.reserved_minor|dh }} is reserved. The accepted items determine the supplier payment. Any remainder returns to the shop.</p>
+      {% else %}
+        <p class="field-help">There are no reserved funds. Record the accepted quantity to close the dispute.</p>
+      {% endif %}
+      <form method="post" class="form-stack" action="{% url 'support-resolve-dispute' ticket.pk %}#decision">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=resolution_form only %}
+        <button class="button button-primary" name="action" value="review">Review decision</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

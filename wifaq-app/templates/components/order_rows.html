@@ -1,0 +1,23 @@
+{% load wifaq_money %}
+<ul class="record-list">
+  {% for entry in entries %}
+    <li>
+      <a class="record" href="{% url 'order' entry.pk %}">
+        {% include "components/product_icon.html" with name=entry.item_name size=19 only %}
+        <span class="record-main">
+          <strong>{{ entry.item_name }}</strong>
+          <span>{{ entry.reference }}</span>
+          <span>{% if membership.business.kind == 'shop' %}{{ entry.supplier.name }}{% else %}{{ entry.buyer.name }}{% endif %}</span>
+        </span>
+        <span class="record-end">
+          {% include "components/status_badge.html" with status=entry.status label=entry.get_status_display only %}
+          <strong>{{ entry.total_minor|dh }}</strong>
+        </span>
+        <span class="record-arrow">{% include "components/icon.html" with name="next" size=16 only %}</span>
+      </a>
+    </li>
+  {% empty %}
+    <li class="empty">No orders yet.</li>
+  {% endfor %}
+</ul>
+{% if entries and not hide_photo_credits %}{% include "components/product_photo_credits.html" %}{% endif %}

@@ -1,0 +1,26 @@
+{{ form.non_field_errors }}
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}{{ field.errors }}
+  {% elif field.name == 'password1' and password_rules or field.name == 'new_password1' and password_rules %}
+    {% include "components/password_field.html" with field=field rules=password_rules open=password_rules_open static_rules=static_password_rules only %}
+  {% elif field.name == 'kind' and field.field.widget.input_type == 'radio' %}
+    {% include "components/business_type_field.html" with field=field only %}
+  {% elif field.field.widget.input_type == 'checkbox' %}
+    <div class="field">
+      <label class="checkbox-field">{{ field }} {{ field.label }}</label>
+      {{ field.errors }}
+    </div>
+  {% else %}
+    <div class="field">
+      {% include "components/field_label.html" with field=field only %}
+      {% if field.field.widget.input_type == 'password' %}
+        {% include "components/password_control.html" with field=field only %}
+      {% else %}
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+      {{ field.errors }}
+    </div>
+  {% endif %}
+{% endfor %}

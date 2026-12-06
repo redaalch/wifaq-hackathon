@@ -1,0 +1,184 @@
+.account-menu { position: relative; margin-inline-start: auto; }
+.account-menu summary {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary span {
+  display: grid;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: .75rem;
+  font-weight: 750;
+}
+.account-menu summary img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.account-menu summary .account-avatar-logo { object-fit: contain; }
+.account-menu[open] summary span { box-shadow: inset 0 0 0 1px var(--control-border); }
+.account-menu > .account-menu-panel {
+  inline-size: min(19.75rem, calc(100vw - 1.5rem));
+  border-radius: var(--field-radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 .5rem 1.75rem #18312729;
+  position: absolute;
+  z-index: 6;
+  inset: calc(100% + .4375rem) 0 auto auto;
+}
+.account-menu-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  --account-duration: 240ms;
+  --account-exit-duration: 180ms;
+  --account-transition-curve: var(--ease-drawer);
+  --account-offset: translateY(100%);
+}
+.account-menu-dialog::backdrop { background: transparent; }
+.account-menu-scrim {
+  position: absolute;
+  inset: 0;
+  background: #1831274d;
+}
+.account-menu-dialog .account-menu-panel {
+  position: absolute;
+  inset: auto 0 0;
+  inline-size: 100%;
+  max-block-size: calc(100% - 1rem - env(safe-area-inset-top, 0px));
+  padding: .5rem var(--screen-gutter) calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 .5rem 1.75rem #18312729;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html:has(.account-menu-dialog[open]) { overflow: hidden; }
+.account-menu-panel { padding: .75rem; font-size: .875rem; }
+.account-menu-panel [hidden] { display: none; }
+.account-menu-panel :focus-visible { outline-color: var(--focus); outline-offset: -3px; }
+.account-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 0 .125rem .5rem .375rem;
+  border-bottom: 1px solid var(--line);
+}
+.account-menu-heading > div { min-inline-size: 0; }
+.account-menu-heading h2 { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.account-menu-heading p { margin-top: .1875rem; font-size: .8125rem; color: var(--secondary-ink); overflow-wrap: anywhere; }
+.account-menu-dialog .account-menu-heading {
+  position: relative;
+  padding: .875rem 0 .5rem;
+  touch-action: none;
+}
+.account-menu-dialog .account-menu-heading::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .125rem;
+  inset-inline: 0;
+  inline-size: 2rem;
+  block-size: .25rem;
+  margin-inline: auto;
+  border-radius: 1rem;
+  background: var(--control-border);
+}
+.account-menu-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field-surface);
+  color: var(--secondary-ink);
+  cursor: pointer;
+}
+.account-menu-actions:not([hidden]) { display: grid; gap: .125rem; margin-block-start: .375rem; }
+.account-menu .account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-block-size: 3.125rem;
+  padding: .375rem;
+  border: 0;
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 620;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-menu .account-menu-item[hidden] { display: none; }
+.account-menu .account-menu-exit { color: var(--danger); }
+.account-menu-item > svg { flex: none; margin-inline-start: auto; color: var(--secondary-ink); }
+.account-menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--button-radius);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.account-menu-exit .account-menu-icon { background: var(--danger-soft); color: inherit; }
+.account-menu-dialog .account-menu-icon { background: transparent; }
+.account-menu-confirm { padding: .75rem .375rem .25rem; }
+.account-menu-confirm h2 { margin-block-end: .75rem; }
+.account-menu-footer { display: flex; flex-wrap: wrap; gap: .5rem; }
+.account-menu-footer > * { flex: 1 1 6rem; }
+.account-menu-submit { inline-size: 100%; background: var(--danger); color: #fff; }
+.account-menu-submit:focus-visible { outline-color: #fff; }
+
+@media (hover: hover) and (pointer: fine) {
+  .account-menu summary:hover span { box-shadow: inset 0 0 0 1px var(--control-border); }
+  .account-menu-close:hover { background: var(--brand-soft); color: var(--ink); }
+  .account-menu .account-menu-item:hover { background: var(--field-surface); }
+  .account-menu .account-menu-exit:hover { background: var(--danger-soft); }
+  .account-menu-submit:hover { background: color-mix(in srgb, var(--danger), var(--ink) 20%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-menu-dialog[data-motion][data-closing] { --account-duration: var(--account-exit-duration); }
+  .account-menu-dialog[data-motion]:not([data-dragging]) .account-menu-panel {
+    transition: transform var(--account-duration) var(--account-transition-curve);
+  }
+  .account-menu-dialog[data-motion]:not([data-dragging]) .account-menu-scrim {
+    transition: opacity var(--account-duration) var(--account-transition-curve);
+  }
+  .account-menu-dialog[data-closing] .account-menu-panel {
+    transform: var(--account-offset);
+  }
+  .account-menu-dialog[data-closing] .account-menu-scrim { opacity: 0; }
+  @starting-style {
+    .account-menu-dialog[data-motion][open] .account-menu-panel {
+      transform: var(--account-offset);
+    }
+    .account-menu-dialog[data-motion][open] .account-menu-scrim { opacity: 0; }
+  }
+}
+

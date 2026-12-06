@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}{{ listing.name }} · Wifaq{% endblock %}
+{% block main %}
+{% url 'directory' as directory_url %}
+<a class="back-link" href="{{ product_directory_url|default:directory_url }}">{% if membership.business.kind == 'supplier' %}Listings{% else %}Suppliers{% endif %}</a>
+<header class="page-heading">
+  <div>
+    <h1>{{ listing.name }}</h1>
+    <p><a class="supplier-profile-link" href="{% url 'supplier-profile' listing.supplier_id %}">{{ listing.supplier.name }}</a> in {{ listing.supplier.city }}</p>
+  </div>
+</header>
+<section class="panel measure">
+  <div class="product-feature">
+    {% include "components/product_icon.html" with listing=listing name=listing.name size=40 large=True only %}
+    <div>
+      <p class="muted">Unit price</p>
+      <p><strong>{{ listing.unit_price_minor|dh }}</strong> <span class="muted">per {{ listing.unit }}</span></p>
+    </div>
+  </div>
+  {% if membership.business.kind == 'shop' and membership.is_owner %}
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <form action="{% url 'request-order' listing.pk %}" method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "components/form_fields.html" %}
+      <button class="button button-primary">Request order</button>
+    </form>
+  {% endif %}
+</section>
+{% include "components/product_photo_credits.html" %}
+{% endblock %}

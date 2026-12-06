@@ -1,0 +1,15 @@
+{% if supplier.rating_count %}
+  <span class="supplier-rating">
+    {% include "components/icon.html" with name="star" size=17 only %}
+    <strong>{{ supplier.rating_average|floatformat:1 }}/5</strong>
+    <span>{{ supplier.rating_count }} order review{{ supplier.rating_count|pluralize }}</span>
+  </span>
+{% elif supplier.example_reviews %}
+  <span class="supplier-rating">
+    {% include "components/icon.html" with name="star" size=17 only %}
+    <strong>{{ supplier.example_average|floatformat:1 }}/5</strong>
+    <span>Example rating</span>
+  </span>
+{% else %}
+  <span class="supplier-rating">No reviews yet</span>
+{% endif %}

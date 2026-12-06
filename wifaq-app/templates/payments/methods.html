@@ -1,0 +1,15 @@
+{% if error %}<p id="method-error" class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+<fieldset class="payment-methods"{% if error %} aria-describedby="method-error"{% endif %}>
+  <legend>Payment method</legend>
+  <label class="payment-method">
+    <input type="radio" name="method" value="card" required{% if payment.method == 'card' %} checked{% endif %}>
+    {% include "components/icon.html" with name="wallet" size=22 only %}
+    <span><strong>Bank card</strong><small>Pay with a test card.</small></span>
+  </label>
+  <label class="payment-method">
+    <input type="radio" name="method" value="fatourati" required{% if payment.method == 'fatourati' %} checked{% endif %}>
+    {% include "components/icon.html" with name="orders" size=22 only %}
+    <span><strong>Fatourati code</strong><small>Use a test payment code.</small></span>
+  </label>
+</fieldset>
+<button class="button button-primary" type="submit">Continue to payment</button>

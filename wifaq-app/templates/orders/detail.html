@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}{{ order.reference }} · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'orders' %}">Orders</a>
+<header class="page-heading status-heading">
+  <div>
+    <p class="eyebrow">{{ order.reference }}</p>
+    <h1>{{ order.item_name }}</h1>
+    <p>{% if is_supplier %}Order from {{ order.buyer.name }}{% else %}Order with {{ order.supplier.name }}{% endif %}</p>
+  </div>
+  {% include "components/status_badge.html" with status=order.status label=order.get_status_display only %}
+</header>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{% if dispute %}
+  <section class="notice dispute-banner{% if not dispute_open %} dispute-banner-resolved{% endif %}" aria-label="Delivery dispute">
+    <p><strong>{{ dispute.reference }}</strong> · {{ dispute.status_label }}</p>
+    <a href="{% url 'order-dispute' order.pk %}">View dispute ticket</a>
+  </section>
+{% endif %}
+{% if show_payment and delivery.count_final %}
+  {% include "banking/order_payment.html" %}
+{% endif %}
+{% if rating_form or supplier_rating %}
+  <section class="panel supplier-order-review" aria-labelledby="supplier-order-review">
+    <h2 id="supplier-order-review">{% if supplier_rating %}Your supplier rating{% else %}Rate {{ order.supplier.name }}{% endif %}</h2>
+    {% if supplier_rating %}
+      <p>{{ supplier_rating.score }}/5 · <a href="{% url 'supplier-profile' order.supplier_id %}">View supplier profile</a></p>
+    {% else %}
+      <form action="{% url 'rate-supplier' order.pk %}" method="post" class="form-stack">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=rating_form only %}
+        <button class="button button-primary" type="submit">Submit rating</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% if delivery.status == 'disputed' and not dispute %}
+  <p class="notice notice-recount">
+    {% include "components/icon.html" with name="alert" size=19 only %}
+    <span>Payment paused. Both sides must agree on the count.</span>
+  </p>
+{% endif %}
+<div class="detail-grid">
+  <section class="panel" aria-labelledby="order-heading">
+    <h2 id="order-heading">Order details</h2>
+    <dl class="detail-list">
+      <div><dt>Quantity ordered</dt><dd>{{ order.quantity }}</dd></div>
+      <div><dt>Unit price</dt><dd>{{ order.unit_price_minor|dh }} <span class="muted">/ {{ order.unit }}</span></dd></div>
+      <div class="detail-total"><dt>Order total</dt><dd>{{ order.total_minor|dh }}</dd></div>
+    </dl>
+  </section>
+  {% if delivery %}
+    <section class="panel" aria-labelledby="delivery-heading">
+      <div class="section-heading">
+        <h2 id="delivery-heading">Delivery</h2>
+        {% include "components/status_badge.html" with status=delivery.status label=delivery.get_status_display only %}
+      </div>
+      {% if delivery.accepted_quantity is not None %}
+        <dl class="detail-list">
+          <div><dt>{% if delivery.status == 'resolved' %}Quantity set by support{% else %}Accepted by the shop{% endif %}</dt><dd>{{ delivery.accepted_quantity }}</dd></div>
+          <div><dt>Unaccepted quantity</dt><dd>{{ delivery.outstanding }}</dd></div>
+          <div><dt>{% if delivery.status == 'resolved' %}Amount set by support{% elif delivery.count_final %}Agreed amount{% else %}Proposed amount{% endif %}</dt><dd>{{ delivery.agreed_minor|dh }}</dd></div>
+        </dl>
+      {% endif %}
+      {% include "components/order_handoff.html" %}
+      {% if can_report_delivery %}
+        <form action="{% url 'delivery-report' order.pk %}" method="post" class="form-stack">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ delivery.version }}">
+          <div class="field">
+            <label for="delivery-quantity">Quantity you accept</label>
+            <input id="delivery-quantity" type="number" name="quantity" required min="0" max="{{ order.quantity }}" value="{{ delivery.accepted_quantity|default_if_none:'' }}">
+          </div>
+          <button class="button button-primary">Send count to supplier</button>
+        </form>
+      {% elif can_answer_delivery %}
+        <form action="{% url 'delivery-response' order.pk %}" method="post" class="actions split-actions">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ delivery.version }}">
+          <button class="button button-primary" name="decision" value="agreed">Confirm count</button>
+          <button class="button button-secondary" name="decision" value="disputed">Request recount</button>
+        </form>
+      {% endif %}
+      {% if can_open_dispute %}
+        <div class="actions"><a class="button button-secondary" href="{% url 'order-dispute' order.pk %}">Report a discrepancy</a></div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% if can_answer_order %}
+  <form action="{% url 'order-response' order.pk %}" method="post" class="actions split-actions">
+    {% csrf_token %}
+    <button class="button button-primary" name="decision" value="accepted">Accept order</button>
+    <button class="button button-secondary" name="decision" value="declined">Decline order</button>
+  </form>
+{% endif %}
+{% if show_payment and not delivery.count_final %}
+  {% include "banking/order_payment.html" %}
+{% endif %}
+{% if delivery_events %}
+  <section class="panel delivery-history" aria-labelledby="history-heading">
+    <h2 id="history-heading">Delivery history</h2>
+    <ol class="record-list">
+      {% for event in delivery_events %}
+        <li class="record">
+          <span class="record-main">
+            <strong>{{ event.get_kind_display }}</strong>
+            <span>Version {{ event.version }} / {{ event.created_at|date:"j M, H:i" }}</span>
+          </span>
+          <span class="record-end">Count {{ event.quantity }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}
+{% endblock %}

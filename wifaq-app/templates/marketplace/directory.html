@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if show_suppliers %}Suppliers{% else %}Listings{% endif %} · Wifaq{% endblock %}
+{% block main %}
+<header class="page-heading catalog-heading">
+  <div>
+    {% if membership.business.kind == 'supplier' %}
+      <h1>My listings</h1>
+    {% elif show_suppliers %}
+      <h1>Find suppliers</h1>
+    {% else %}
+      <h1>Find stock</h1>
+    {% endif %}
+  </div>
+  {% if membership.business.kind == 'supplier' and membership.is_owner %}
+    <a class="button button-primary" href="{% url 'create-listing' %}">Add a listing</a>
+  {% endif %}
+</header>
+{% if membership.business.kind == 'shop' %}
+  <nav class="catalog-tabs" aria-label="Browse stock">
+    <a href="{% url 'directory' %}{% if query %}?q={{ query|urlencode }}{% endif %}"{% if not show_suppliers %} aria-current="page"{% endif %}>Products</a>
+    <a href="{% url 'directory' %}?view=suppliers{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if show_suppliers %} aria-current="page"{% endif %}>Suppliers</a>
+  </nav>
+{% endif %}
+<form action="{% url 'directory' %}" method="get" class="search-form" role="search">
+  {% if show_suppliers %}<input type="hidden" name="view" value="suppliers">{% endif %}
+  <div class="field search-field">
+    <label for="product-search">{% if show_suppliers %}Supplier or city{% else %}Product or supplier{% endif %}</label>
+    {% if show_suppliers %}
+      {% include "components/catalog_search.html" with search_id="product-search" query=query placeholder="Search suppliers or cities" search_label="Search suppliers" only %}
+    {% else %}
+      {% include "components/catalog_search.html" with search_id="product-search" query=query placeholder="Search products or suppliers" search_label="Search products" only %}
+    {% endif %}
+    <button type="button" class="button button-secondary catalog-filter-toggle" aria-expanded="{% if filter_form.errors %}true{% else %}false{% endif %}" aria-controls="catalog-filter-panel" hidden>
+      {% include "components/icon.html" with name="filter" size=18 only %}
+      <span>Filters{% if active_filters %} ({{ active_filters|length }}){% endif %}</span>
+    </button>
+  </div>
+  {% include "components/catalog_filters.html" with filter_form=filter_form only %}
+</form>
+<div class="catalog-filter-metadata">
+  {% if active_filters or filter_form.errors %}
+    <a href="{% url 'directory' %}{% if show_suppliers %}?view=suppliers{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% elif query %}?q={{ query|urlencode }}{% endif %}">Clear filters</a>
+  {% endif %}
+  {% if show_suppliers %}
+    <span>{% if has_more_suppliers %}100+ suppliers{% else %}{{ suppliers|length }} supplier{{ suppliers|length|pluralize }}{% endif %}</span>
+  {% else %}
+    <span>{% if has_more_listings %}100+ products{% else %}{{ listings|length }} product{{ listings|length|pluralize }}{% endif %}</span>
+  {% endif %}
+</div>
+{% if show_suppliers %}
+  {% include "components/supplier_cards.html" with suppliers=suppliers supplier_profile_query=supplier_profile_query only %}
+{% else %}
+  {% include "components/product_catalog.html" with listings=listings product_query=product_query only %}
+{% endif %}
+<script src="{% static 'wifaq/catalog-filters.js' %}" defer></script>
+{% endblock %}

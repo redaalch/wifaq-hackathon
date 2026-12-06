@@ -1,0 +1,23 @@
+{% if reviews %}
+  <p class="field-help">Reviews from settled demo orders.</p>
+  <ul class="record-list supplier-review-list">
+    {% for review in reviews %}
+      <li>
+        <div class="supplier-review-meta"><strong>{{ review.score }}/5</strong><span>{{ review.created_at|date:"j M Y" }}</span></div>
+        {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% elif examples %}
+  <p class="field-help">Fictional examples for this supplier.</p>
+  <ul class="record-list supplier-review-list">
+    {% for score, comment in examples %}
+      <li>
+        <div class="supplier-review-meta"><strong>{{ score }}/5</strong><span>Example review</span></div>
+        <p>{{ comment }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">Shop owners can leave a review after payment settles.</p>
+{% endif %}

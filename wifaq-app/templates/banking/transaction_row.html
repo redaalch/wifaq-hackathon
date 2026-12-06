@@ -1,0 +1,12 @@
+{% load wifaq_money %}
+<li class="record">
+  <span class="record-main">
+    <strong>{% if href %}<a href="{{ href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</strong>
+    <span>{% if party %}{{ party }} · {% endif %}{{ reference }}</span>
+    <span>{% if occurred_at %}{{ occurred_at|date:"j M Y, H:i" }}{% else %}Date unavailable{% endif %}</span>
+  </span>
+  <span class="record-end">
+    <strong>{% if amount %}{{ sign }}{% endif %}{{ amount|dh }}</strong>
+    {% if status %}<span class="muted">{{ status }}</span>{% endif %}
+  </span>
+</li>

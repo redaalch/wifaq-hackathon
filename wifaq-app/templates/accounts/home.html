@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Wifaq · Pay for what arrives{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'wifaq/public-home.css' %}">
+{% endblock %}
+{% block main %}
+<div class="landing-page">
+  <header class="panel landing-hero">
+    <h1>Stock your shop. <span>Pay for what arrives.</span></h1>
+    <p class="muted">Find local suppliers, reserve funds, and pay for the stock you both agree arrived.</p>
+    <div class="landing-actions">
+      <a class="button button-primary" href="{% url 'directory' %}?view=suppliers">
+        Browse suppliers {% include "components/icon.html" with name="next" size=18 only %}
+      </a>
+      <a class="button button-secondary" href="{% url 'signup' %}">Create account</a>
+    </div>
+  </header>
+
+  <form class="field landing-search" role="search" method="get" action="{% url 'directory' %}">
+    <label for="home-search">Find stock</label>
+    {% include "components/catalog_search.html" with search_id="home-search" placeholder="Product or supplier" search_label="Search products" only %}
+    <p class="field-help">Shop membership gives you access to the catalogue.</p>
+  </form>
+
+  <section class="landing-how" aria-labelledby="how-heading">
+    <div class="section-heading">
+      <h2 id="how-heading">How Wifaq works</h2>
+      <a href="{% url 'how-it-works' %}">Full guide</a>
+    </div>
+    <ol class="panel landing-steps">
+      <li>
+        <span class="product-icon">{% include "components/icon.html" with name="catalog" size=22 only %}</span>
+        <div><h3>Find a supplier</h3><p>Compare products, prices, and reviews.</p></div>
+      </li>
+      <li>
+        <span class="product-icon">{% include "components/icon.html" with name="wallet" size=22 only %}</span>
+        <div><h3>Reserve funds</h3><p>Set aside the order total before delivery.</p></div>
+      </li>
+      <li>
+        <span class="product-icon">{% include "components/icon.html" with name="shield" size=22 only %}</span>
+        <div><h3>Agree, then pay</h3><p>Confirm the delivery count together before approving payment.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  {% include "components/delivery_settlement_example.html" with accepted=3 payable=180 returned=420 only %}
+</div>
+{% endblock %}
+{% block footer %}
+{% include "components/public_footer.html" %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static wifaq_money %}
+{% block title %}Demo payment gateway · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{{ return_url }}">{{ return_label }}</a>
+<header class="page-heading"><div><h1>Demo payment gateway</h1><p>{{ payment_purpose }}</p></div></header>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{% if payment.gateway_ready_at %}
+  <section class="panel measure payment-wait" aria-labelledby="processing-heading">
+    <span class="payment-wait-icon">{% include "components/icon.html" with name="wallet" size=24 only %}</span>
+    <h2 id="processing-heading">Processing your payment</h2>
+    <p role="status">Checking the result of your {{ payment.amount_minor|dh }} demo payment.</p>
+    <form method="post"{% if not error %} data-gateway-check="{{ delay_ms }}"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="check">
+      <button class="button button-secondary" type="submit">Check payment status</button>
+    </form>
+  </section>
+{% else %}
+  <section class="panel measure membership-panel" aria-labelledby="gateway-heading">
+    <div class="section-heading">
+      <h2 id="gateway-heading">{{ payment.get_method_display }}</h2>
+      {% include "components/status_badge.html" with status="requested" label="Test mode" only %}
+    </div>
+    <p class="membership-price"><strong>{{ payment.amount_minor|dh }}</strong></p>
+    <dl class="detail-list">
+      <div><dt>Payment reference</dt><dd>{{ payment.reference }}</dd></div>
+    </dl>
+    <form method="post" class="form-stack demo-gateway-form" data-gateway-entry autocomplete="off" hidden>
+      {% csrf_token %}
+      <input type="hidden" name="method" value="{{ payment.method }}">
+      <input type="hidden" name="action" value="">
+      {% comment %}Visible fields are unnamed so their contents stay in the browser.{% endcomment %}
+      <details class="gateway-samples">
+        <summary>Sample payment details</summary>
+        <dl class="gateway-sample-details">
+          {% if payment.method == 'card' %}
+            <div><dt>Approved card</dt><dd id="approved-sample">4242 4242 4242 4242</dd></div>
+            <div><dt>Declined card</dt><dd id="declined-sample">4000 0000 0000 0002</dd></div>
+            <div><dt>Both cards</dt><dd>Wifaq Demo · 12/30 · 123</dd></div>
+          {% else %}
+            <div><dt>Approved code</dt><dd id="approved-sample">{{ payment.demo_fatourati_code }}</dd></div>
+            <div><dt>Declined code</dt><dd id="declined-sample">DEMO-DECLINE</dd></div>
+          {% endif %}
+        </dl>
+        <div class="gateway-fill-actions">
+          <button class="button button-secondary" data-fill-fixture="approve" type="button">Fill approved details</button>
+          <button class="button button-secondary" data-fill-fixture="decline" type="button">Fill declined details</button>
+        </div>
+      </details>
+      {% if payment.method == 'card' %}
+        <div class="field">
+          <label for="demo-card-number">Test card number</label>
+          <input id="demo-card-number" type="text" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="4242 4242 4242 4242" data-demo-fixture required>
+        </div>
+        <div class="field">
+          <label for="demo-cardholder">Test cardholder name</label>
+          <input id="demo-cardholder" type="text" autocomplete="off" maxlength="32" placeholder="Wifaq Demo" data-demo-value="Wifaq Demo" required>
+        </div>
+        <div class="gateway-card-dates">
+          <div class="field">
+            <label for="demo-card-expiry">Test expiry</label>
+            <input id="demo-card-expiry" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="MM/YY" data-demo-value="12/30" required>
+          </div>
+          <div class="field">
+            <label for="demo-card-cvc">Test security code</label>
+            <input id="demo-card-cvc" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="123" data-demo-value="123" required>
+          </div>
+        </div>
+      {% else %}
+        <div class="field">
+          <label for="demo-fatourati-code">Test Fatourati code</label>
+          <input id="demo-fatourati-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="{{ payment.demo_fatourati_code }}" data-demo-fixture required>
+        </div>
+      {% endif %}
+      <button class="button button-primary" type="submit">
+        Simulate payment · {{ payment.amount_minor|dh }}
+      </button>
+    </form>
+    <noscript>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <input type="hidden" name="method" value="{{ payment.method }}">
+        <p class="field-help">Enable JavaScript to enter sample details, or try one of these payment results.</p>
+        <button class="button button-primary" name="action" value="approve" type="submit">Simulate an approved payment</button>
+        <button class="button button-secondary" name="action" value="decline" type="submit">Simulate a declined payment</button>
+      </form>
+    </noscript>
+    <p class="auth-link"><a href="{{ checkout_url }}">Change payment method</a></p>
+  </section>
+{% endif %}
+<script src="{% static 'wifaq/membership-payment.js' %}" defer></script>
+{% endblock %}

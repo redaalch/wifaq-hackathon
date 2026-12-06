@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Workspace · Wifaq{% endblock %}
+{% block main %}
+{% with business=membership.business %}
+<header class="workspace-hero">
+  <div class="workspace-intro">
+    <h1>
+      Supply local shops. <span>Get paid for agreed deliveries.</span>
+    </h1>
+    <div class="workspace-business">
+      <strong>{{ business.name }}</strong>
+      <span>{{ business.get_kind_display }} · {{ business.city }}</span>
+    </div>
+  </div>
+  <img class="workspace-storefront" src="{% static 'wifaq/workspace-storefront.webp' %}" width="274" height="327" alt="">
+  <div class="workspace-actions">
+    {% if membership.is_owner %}
+      <a class="button button-primary" href="{% url 'create-listing' %}">Add a listing {% include "components/icon.html" with name="next" size=18 only %}</a>
+    {% else %}
+      <a class="button button-primary" href="{% url 'directory' %}">View listings {% include "components/icon.html" with name="next" size=18 only %}</a>
+    {% endif %}
+    <a class="button button-quiet" href="{% url 'orders' %}">View orders</a>
+  </div>
+</header>
+
+  <div class="workspace-tools">
+    <form class="field" role="search" method="get" action="{% url 'directory' %}">
+      <label for="workspace-search">Search your listings</label>
+      {% include "components/catalog_search.html" with search_id="workspace-search" placeholder="Product name" search_label="Search your listings" only %}
+    </form>
+    {% if membership.is_owner %}
+      <nav class="workspace-shortcuts" aria-label="Business shortcuts">
+        <a href="{% url 'supplier-profile' business.pk %}"><span>{% include "components/icon.html" with name="catalog" only %}</span>Supplier profile</a>
+        {% url 'banking' as banking_url %}
+        {% if banking_url %}
+          <a class="workspace-wallet" href="{{ banking_url }}"><span>{% include "components/icon.html" with name="wallet" only %}</span>Demo wallet</a>
+        {% endif %}
+        {% url 'business-verification' as verification_url %}
+        {% if verification_url %}
+          <a href="{{ verification_url }}"><span>{% include "components/icon.html" with name="shield" only %}</span>Verification</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+
+<div class="workspace-content">
+  <section class="panel workspace-orders" aria-labelledby="recent-heading">
+    <div class="section-heading">
+      <h2 id="recent-heading">Recent orders</h2>
+      {% if order_count %}<a href="{% url 'orders' %}">View all {{ order_count }}</a>{% endif %}
+    </div>
+    {% include "components/order_rows.html" with entries=recent_orders %}
+  </section>
+  {% if featured_listings %}
+    <section class="workspace-stock" aria-labelledby="stock-heading">
+      <div class="section-heading">
+        <h2 id="stock-heading">Your listings</h2>
+        <a href="{% url 'directory' %}">Browse all</a>
+      </div>
+      {% include "components/product_catalog.html" with listings=featured_listings on_supplier_profile=True only %}
+    </section>
+  {% endif %}
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Business verification · Wifaq{% endblock %}
+{% block main %}
+<header class="page-heading">
+  <div>
+    <h1>Business verification</h1>
+    <p>{{ membership.business.name }}</p>
+  </div>
+</header>
+<div class="verification-stack measure">
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  {% if case %}
+    <section class="panel" aria-labelledby="verification-status">
+      <div class="section-heading">
+        <h2 id="verification-status">{{ case.reference }}</h2>
+        {% if case.status == 'verified' %}
+          {% include "components/status_badge.html" with status="agreed" label=case.get_status_display only %}
+        {% elif case.status == 'changes' or case.status == 'revoked' or case.status == 'canceled' %}
+          {% include "components/status_badge.html" with status="declined" label=case.get_status_display only %}
+        {% elif waiting_document %}
+          {% include "components/status_badge.html" with status="requested" label="Document requested" only %}
+        {% else %}
+          {% include "components/status_badge.html" with status="requested" label=case.get_status_display only %}
+        {% endif %}
+      </div>
+      <dl class="detail-list">
+        <div><dt>Legal name</dt><dd>{{ case.legal_name }}</dd></div>
+        <div><dt>Verification route</dt><dd>{{ case.get_route_display }}</dd></div>
+        <div><dt>Submitted</dt><dd>{{ case.submitted_at|date:"j M Y, H:i" }}</dd></div>
+      </dl>
+      {% if case.status == 'pending' %}
+        {% if case.route == 'cih' %}
+          <p class="field-help">The reviewer is waiting for CIH to confirm the business and who can act for it. If CIH needs updated documents, provide them through its verification channel.</p>
+        {% elif waiting_document %}
+          <p class="field-help">Send the requested proof below so your reviewer can continue the checks.</p>
+        {% else %}
+          <p class="field-help">A reviewer will check your business record and confirm who can act for the business.</p>
+        {% endif %}
+      {% elif case.status == 'revoked' %}
+        <p class="notice notice-error">{{ case.revocation_note }}</p>
+      {% elif case.review_note %}
+        <p class="notice">{{ case.review_note }}</p>
+      {% endif %}
+      {% if case.status == 'verified' and case.cih_offer_confirmed %}
+        <div class="notice verification-offer">
+          <strong>CIH demo membership discount</strong>
+          <p>The 15% discount brings the demo price from 149.00 DH to <strong>126.65 DH</strong>.</p>
+        </div>
+      {% endif %}
+      {% if case.status == 'verified' %}
+        {% url 'banking' as banking_url %}
+        {% if banking_url %}<div class="actions"><a class="button button-bank" href="{{ banking_url }}">Open demo wallet</a></div>{% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if documents or waiting_document %}
+    <section class="panel" aria-labelledby="document-heading">
+      <h2 id="document-heading">Supporting documents</h2>
+      {% if waiting_document %}
+        <p class="verification-help"><strong>{{ waiting_document.label }}</strong></p>
+        {% if waiting_document.note %}<p>{{ waiting_document.note }}</p>{% endif %}
+        <form class="form-stack" method="post" enctype="multipart/form-data" action="{% url 'upload-verification-document' waiting_document.pk %}">
+          {% csrf_token %}
+          {% include "components/form_fields.html" with form=upload_form only %}
+          <button class="button button-primary" type="submit">Upload supporting document</button>
+        </form>
+      {% endif %}
+      {% if documents %}
+        <ul class="record-list">
+          {% for document in documents %}
+            <li><div class="record"><span class="record-main">
+              <strong>{{ document.label }}</strong>
+              <span>{% if document.uploaded_at %}Received {{ document.uploaded_at|date:"j M Y, H:i" }}{% else %}Request closed{% endif %}</span>
+            </span></div></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if case.status == 'pending' %}
+    <form class="actions verification-withdraw" action="{% url 'withdraw-verification' case.pk %}" method="post">
+      {% csrf_token %}
+      <button class="button button-secondary" type="submit">Withdraw request</button>
+    </form>
+  {% endif %}
+  {% if form %}
+    <section class="panel" aria-labelledby="routes-heading">
+      <h2 id="routes-heading">Choose how to verify</h2>
+      <nav class="verification-routes" aria-labelledby="routes-heading">
+        {% for value, label in routes %}
+          <a class="button button-secondary" href="?route={{ value }}"{% if value == application_route %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      {% if application_route == 'rc' %}
+        <p>Enter your RC number and registration court. A reviewer checks the commercial register and requests a document if they need more proof.</p>
+      {% elif application_route == 'rnae' %}
+        <p>Enter your RNAE number. Keep your auto-entrepreneur registration certificate handy in case the reviewer requests it.</p>
+      {% else %}
+        <p>Use this route if you already have a CIH business account. CIH may be able to reuse your current verification file. If the file needs updating, provide the documents through CIH’s verification channel.</p>
+      {% endif %}
+      <p class="field-help verification-help">Use fictional details in this demo. Leave out identity documents, card details, and bank credentials.</p>
+      <form action="?route={{ application_route }}" method="post" class="form-stack">
+        {% csrf_token %}
+        {% include "components/form_fields.html" %}
+        <button class="button button-primary" type="submit">Submit for review</button>
+      </form>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+<div class="search-control">
+  <input type="search" id="{{ search_id }}" name="q" value="{{ query|default:'' }}" maxlength="120" placeholder="{{ placeholder }}">
+  <button class="search-submit" type="submit" aria-label="{{ search_label }}">
+    {% include "components/icon.html" with name="search" size=20 only %}
+  </button>
+</div>

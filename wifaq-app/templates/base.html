@@ -1,0 +1,112 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Wifaq{% endblock %}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'wifaq/brand/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'wifaq/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'wifaq/app.css' %}">
+  <link rel="stylesheet" href="{% static 'wifaq/mobile.css' %}">
+  <link rel="stylesheet" href="{% static 'wifaq/account-menu.css' %}">
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'wifaq/desktop.css' %}" media="(width > 46rem)">
+</head>
+{% with route=request.resolver_match.url_name %}
+<body{% if membership %} class="with-workspace-nav"{% endif %}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if perms.orders.review_dispute %}{% url 'support-disputes' as support_url %}{% endif %}
+  {% if perms.accounts.review_business_verification %}{% url 'verification-queue' as verification_queue_url %}{% endif %}
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark{% if route == 'signup' or route == 'password_reset' or route == 'password_reset_done' or route == 'password_reset_confirm' or route == 'password_reset_complete' or route == 'listing' or route == 'request-order' or route == 'create-listing' or route == 'supplier-profile' or route == 'supplier-reviews' or route == 'edit-supplier-profile' or membership_payment or wallet_payment or order or route == 'support-dispute' or route == 'review-verification' %} wordmark-with-back{% endif %}" href="{% if verification_queue_url and not membership %}{{ verification_queue_url }}{% elif support_url and not membership %}{{ support_url }}{% elif request.user.is_authenticated %}{% url 'workspace' %}{% else %}{% url 'home' %}{% endif %}" aria-label="Wifaq">
+        <img class="wordmark-icon" src="{% static 'wifaq/brand/wifaq-mark.png' %}" width="36" height="36" alt="">
+        <span dir="ltr">wifa<bdi class="wordmark-qaf" lang="ar" dir="rtl">ق</bdi></span>
+      </a>
+      {% if route == 'home' %}
+        <a class="landing-sign-in" href="{% url 'login' %}">Sign in</a>
+      {% elif route == 'signup' %}
+        {% url 'home' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Wifaq" only %}
+      {% elif route == 'password_reset' or route == 'password_reset_done' or route == 'password_reset_confirm' or route == 'password_reset_complete' %}
+        {% url 'login' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Sign in" only %}
+      {% elif membership_payment %}
+        {% url 'supplier-membership' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Membership" only %}
+      {% elif route == 'supplier-payout' %}
+        {% url 'billing' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Payouts" only %}
+      {% elif wallet_payment %}
+        {% url 'banking' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Wallet" only %}
+      {% elif route == 'edit-supplier-profile' %}
+        {% url 'supplier-profile' membership.business_id as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Supplier profile" only %}
+      {% elif route == 'supplier-reviews' %}
+        {% include "components/mobile_back.html" with href=supplier_profile_url label="Supplier profile" only %}
+      {% elif route == 'supplier-profile' and membership.business.kind == 'shop' %}
+        {% include "components/mobile_back.html" with href=supplier_directory_url label="Suppliers" only %}
+      {% elif route == 'listing' or route == 'request-order' or route == 'create-listing' or route == 'supplier-profile' %}
+        {% url 'directory' as back_url %}
+        {% if membership.business.kind == 'supplier' %}
+          {% include "components/mobile_back.html" with href=product_directory_url|default:back_url label="Listings" only %}
+        {% else %}
+          {% include "components/mobile_back.html" with href=product_directory_url|default:back_url label="Suppliers" only %}
+        {% endif %}
+      {% elif route == 'review-verification' %}
+        {% include "components/mobile_back.html" with href=verification_queue_url label="Verification queue" only %}
+      {% elif is_reviewer %}
+        {% include "components/mobile_back.html" with href=support_url label="Dispute queue" only %}
+      {% elif route == 'delivery-qr' or route == 'delivery-check-in' %}
+        {% url 'order' order.pk as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Order" only %}
+      {% elif order %}
+        {% url 'orders' as back_url %}
+        {% include "components/mobile_back.html" with href=back_url label="Orders" only %}
+      {% endif %}
+      {% if membership %}
+        <nav class="workspace-nav" aria-label="Workspace">
+          <a href="{% url 'workspace' %}"{% if route == 'workspace' %} aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="home" size=24 only %}
+            <span class="desktop-label">Workspace</span><span class="mobile-label">Home</span>
+          </a>
+          <a href="{% url 'directory' %}"{% if route == 'directory' or route == 'listing' or route == 'request-order' or route == 'create-listing' or route == 'supplier-profile' or route == 'supplier-reviews' or route == 'edit-supplier-profile' or route == 'supplier-membership' or membership_payment %} aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="catalog" size=24 only %}
+            {% if membership.business.kind == 'supplier' %}
+              <span class="desktop-label">My listings</span><span class="mobile-label">Listings</span>
+            {% else %}<span>Suppliers</span>{% endif %}
+          </a>
+          <a href="{% url 'orders' %}"{% if route == 'orders' or order %} aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="orders" size=24 only %}<span>Orders</span>
+          </a>
+          {% if membership.is_owner %}
+            {% url 'banking' as banking_url %}
+            {% if banking_url %}
+              <a href="{{ banking_url }}"{% if route == 'banking' or route == 'billing' or wallet_payment %} aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="wallet" size=24 only %}
+                <span class="desktop-label">Banking</span><span class="mobile-label">Wallet</span>
+              </a>
+            {% endif %}
+          {% endif %}
+        </nav>
+      {% elif support_url or verification_queue_url %}
+        <nav class="support-nav" aria-label="Support">
+          {% if support_url %}<a href="{{ support_url }}">Dispute queue</a>{% endif %}
+          {% if verification_queue_url %}<a href="{{ verification_queue_url }}">Verification queue</a>{% endif %}
+        </nav>
+      {% endif %}
+      {% if membership or support_url or verification_queue_url %}
+        {% include "components/account_menu.html" %}
+      {% endif %}
+    </div>
+  </header>
+  <main class="container main" id="main">{% block main %}{% endblock %}</main>
+  {% block footer %}{% endblock %}
+  {% if membership or support_url or verification_queue_url %}
+    <script src="{% static 'wifaq/account-menu.js' %}" defer></script>
+  {% endif %}
+</body>
+{% endwith %}
+</html>

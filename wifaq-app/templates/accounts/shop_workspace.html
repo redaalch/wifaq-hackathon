@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Shop workspace · Wifaq{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'wifaq/shop-workspace.css' %}">
+{% endblock %}
+{% block main %}
+{% with business=membership.business %}
+<div class="shop-workspace">
+  <header class="shop-intro">
+    <p>{% if membership.is_owner %}Shop workspace{% else %}Shop receiver{% endif %} · {{ business.city }}</p>
+    <h1>Welcome back, {{ request.user.first_name|default:business.name }}.</h1>
+    {% if request.user.first_name %}<p>{{ business.name }}</p>{% endif %}
+  </header>
+
+  {% if catalog_available or delivery_to_check or membership.is_owner %}
+    <div class="shop-tools">
+      {% if catalog_available %}
+        <form class="field shop-search" role="search" method="get" action="{% url 'directory' %}">
+          <div class="shop-search-heading">
+            <label for="workspace-search">Find stock</label>
+            <div class="shop-search-actions">
+              <button class="button button-secondary" type="submit" name="view" value="products">Products</button>
+              <button class="button button-secondary" type="submit" name="view" value="suppliers">Suppliers</button>
+            </div>
+          </div>
+          {% include "components/catalog_search.html" with search_id="workspace-search" placeholder="Product or supplier" search_label="Search products" only %}
+        </form>
+      {% endif %}
+      {% if delivery_to_check %}
+        <section class="panel shop-next">
+          <div>
+            <h2>{% if delivery_to_check.delivery.status == 'disputed' %}Supplier requested a recount{% else %}Delivery count needed{% endif %}</h2>
+            <p>{{ delivery_to_check.item_name }} · {{ delivery_to_check.supplier.name }} <span>· {{ delivery_to_check.reference }}</span></p>
+          </div>
+          <a class="button button-secondary" href="{% url 'order' delivery_to_check.pk %}#delivery-quantity">
+            {% if delivery_to_check.delivery.status == 'disputed' %}Review count{% else %}Record count{% endif %}
+          </a>
+        </section>
+      {% elif not catalog_available and membership.is_owner %}
+        <section class="panel shop-next">
+          <div>
+            <h2>Shop membership</h2>
+            <p>Activate access to search the catalogue and request stock.</p>
+          </div>
+          <a class="button button-primary" href="{% url 'supplier-membership' %}">Activate membership</a>
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="shop-overview">
+    {% if catalog_available %}
+      <section class="shop-stock" id="shop-stock" aria-labelledby="shop-stock-heading">
+        <div class="section-heading">
+          <h2 id="shop-stock-heading">Stock for your shop</h2>
+        </div>
+        {% if stock_units %}
+          <nav class="shop-stock-filters" aria-label="Filter stock by selling unit">
+            <a href="{% url 'workspace' %}#shop-stock"{% if not stock_unit %} aria-current="true"{% endif %}>All units</a>
+            {% for unit in stock_units %}
+              <a href="{% url 'workspace' %}?unit={{ unit|urlencode }}#shop-stock"{% if stock_unit == unit %} aria-current="true"{% endif %}>{{ unit|capfirst }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+        {% include "components/product_catalog.html" with listings=featured_listings shop_workspace=True can_order=membership.is_owner only %}
+      </section>
+    {% endif %}
+
+    <div class="shop-sidebar">
+      <section class="panel shop-recent" aria-labelledby="recent-heading">
+        <div class="section-heading">
+          <h2 id="recent-heading">Recent orders</h2>
+          {% if order_count %}<a href="{% url 'orders' %}">View all {{ order_count }}</a>{% endif %}
+        </div>
+        {% include "components/order_rows.html" with entries=recent_orders hide_photo_credits=True %}
+      </section>
+      {% if membership.is_owner %}
+        {% url 'business-verification' as verification_url %}
+        {% if supplier_access or delivery_to_check or can_add_demo_funds or verification_url %}
+          <nav class="shop-shortcuts" aria-label="Business shortcuts">
+            {% if supplier_access or delivery_to_check %}
+              <a class="panel" href="{% url 'supplier-membership' %}">
+                {% include "components/icon.html" with name="membership" size=20 only %}
+                {% if supplier_access %}
+                  <span>Membership active <small>Ends {{ supplier_access.access_until|date:"j M Y" }}</small></span>
+                {% else %}
+                  <span>Activate membership</span>
+                {% endif %}
+              </a>
+            {% endif %}
+            {% if can_add_demo_funds %}
+              <a class="panel" href="{% url 'banking' %}#top-up-heading">
+                {% include "components/icon.html" with name="wallet" size=20 only %} Add demo funds
+              </a>
+            {% endif %}
+            {% if verification_url %}
+              <a class="panel" href="{{ verification_url }}">
+                {% include "components/icon.html" with name="shield" size=20 only %} Verification
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% if featured_listings or recent_orders %}{% include "components/product_photo_credits.html" %}{% endif %}
+</div>
+{% endwith %}
+{% endblock %}

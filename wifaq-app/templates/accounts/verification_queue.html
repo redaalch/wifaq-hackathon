@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Verification queue · Wifaq{% endblock %}
+{% block main %}
+<header class="page-heading"><h1>Verification queue</h1></header>
+<div class="verification-stack measure">
+  <section class="panel" aria-labelledby="pending-heading">
+    <h2 id="pending-heading">Awaiting review</h2>
+    <ul class="record-list">
+      {% for case in verification_cases %}
+        <li><a class="record" href="{% url 'review-verification' case.pk %}">
+          <span class="record-main"><strong>{{ case.business.name }}</strong><span>{{ case.reference }} · {{ case.get_route_display }}</span></span>
+          {% include "components/icon.html" with name="next" size=18 only %}
+        </a></li>
+      {% empty %}
+        <li class="empty">No applications are awaiting review.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="panel" aria-labelledby="approved-heading">
+    <h2 id="approved-heading">Verified businesses</h2>
+    <ul class="record-list">
+      {% for case in approved_cases %}
+        <li><a class="record" href="{% url 'review-verification' case.pk %}">
+          <span class="record-main"><strong>{{ case.business.name }}</strong><span>{{ case.reference }} · {{ case.get_route_display }}</span></span>
+          {% include "components/icon.html" with name="next" size=18 only %}
+        </a></li>
+      {% empty %}
+        <li class="empty">No verified businesses yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

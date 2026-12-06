@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load wifaq_money %}
+{% block title %}Membership checkout · Wifaq{% endblock %}
+{% block main %}
+<a class="back-link" href="{% url 'supplier-membership' %}">Membership</a>
+<header class="page-heading"><div><h1>Membership checkout</h1><p>{{ membership.business.name }}</p></div></header>
+<section class="panel measure membership-panel" aria-labelledby="payment-summary">
+  <div class="section-heading">
+    <h2 id="payment-summary">{% if payment.status == 'paid' %}Payment receipt{% elif payment.status == 'declined' %}Payment status{% else %}Choose how to pay{% endif %}</h2>
+    {% if payment.status == 'paid' %}
+      {% include "components/status_badge.html" with status="agreed" label=payment.get_status_display only %}
+    {% elif payment.status == 'declined' %}
+      {% include "components/status_badge.html" with status="declined" label=payment.get_status_display only %}
+    {% else %}
+      {% include "components/status_badge.html" with status="requested" label=payment.get_status_display only %}
+    {% endif %}
+  </div>
+  <p class="membership-price"><strong>{{ payment.amount_minor|dh }}</strong> <span>for {{ access_days }} days</span></p>
+  {% if payment.cih_discount %}<p class="membership-discount">{{ discount_percent }}% CIH discount applied</p>{% endif %}
+  <dl class="detail-list">
+    <div><dt>Payment reference</dt><dd>{{ payment.reference }}</dd></div>
+    {% if payment.method and payment.status != 'pending' %}<div><dt>Payment method</dt><dd>{{ payment.get_method_display }}</dd></div>{% endif %}
+    {% if payment.access_until %}<div><dt>Access until</dt><dd>{{ payment.access_until|date:"j M Y, H:i" }}</dd></div>{% endif %}
+  </dl>
+  {% if active %}
+    <div class="actions"><a class="button button-primary" href="{% url 'directory' %}?view=suppliers">Browse suppliers</a></div>
+  {% elif payment.status == 'pending' and checkout_available %}
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "payments/methods.html" with payment=payment error=error only %}
+    </form>
+  {% elif payment.status == 'declined' %}
+    <p class="notice notice-error" role="status">Your shop still needs an active membership. Try again with either payment method.</p>
+    {% if checkout_available %}
+      <form action="{% url 'supplier-membership' %}" method="post" class="actions">
+        {% csrf_token %}<button class="button button-primary" type="submit">Try again</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <div class="actions"><a class="button button-secondary" href="{% url 'supplier-membership' %}">Back to membership</a></div>
+  {% endif %}
+</section>
+{% endblock %}

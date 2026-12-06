@@ -1,0 +1,20 @@
+<ul class="catalog">
+  {% for supplier in suppliers %}
+    <li>
+      <a class="panel product-card supplier-card" href="{% url 'supplier-profile' supplier.pk %}{% if supplier_profile_query %}?{{ supplier_profile_query }}{% endif %}">
+        {% include "components/supplier_photo.html" with supplier=supplier profile=supplier.supplier_profile only %}
+        <span class="product-copy">
+          <strong>{{ supplier.name }}</strong>
+          <small>{{ supplier.city }}{% if supplier.supplier_profile.demo_key %} · Demo supplier{% endif %}</small>
+          {% include "components/supplier_rating.html" with supplier=supplier only %}
+          {% if supplier.is_verified %}
+            <span>{% include "components/status_badge.html" with status="agreed" label="Business verified" only %}</span>
+          {% endif %}
+        </span>
+        {% include "components/icon.html" with name="next" size=18 only %}
+      </a>
+    </li>
+  {% empty %}
+    <li class="panel empty">No suppliers match. Try a different search or clear the filters.</li>
+  {% endfor %}
+</ul>

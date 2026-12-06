@@ -1,0 +1,23 @@
+{% load wifaq_money %}
+<ul class="catalog">
+  {% for listing in listings %}
+    <li>
+      <a class="panel product-card" href="{% url 'listing' listing.pk %}{% if product_query %}?{{ product_query }}{% endif %}">
+        {% include "components/product_icon.html" with listing=listing name=listing.name size=25 only %}
+        <span class="product-copy">
+          <strong>{{ listing.name }}</strong>
+          {% if not on_supplier_profile %}<small>{{ listing.supplier.name }} in {{ listing.supplier.city }}</small>{% endif %}
+          <span><b>{{ listing.unit_price_minor|dh }}</b> <span class="muted">per {{ listing.unit }}</span></span>
+        </span>
+        {% if shop_workspace %}
+          <span class="shop-product-action">{% if can_order %}Order{% else %}View product{% endif %}</span>
+        {% else %}
+          {% include "components/icon.html" with name="next" size=18 only %}
+        {% endif %}
+      </a>
+    </li>
+  {% empty %}
+    <li class="panel empty">{% if product_query %}No products match. Try a different search or clear the filters.{% else %}No products listed yet.{% endif %}</li>
+  {% endfor %}
+</ul>
+{% if listings and not shop_workspace %}{% include "components/product_photo_credits.html" %}{% endif %}

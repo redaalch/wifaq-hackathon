@@ -1,0 +1,83 @@
+{% extends "public/base.html" %}
+{% block title %}How Wifaq works · Wifaq{% endblock %}
+{% block main %}
+<article class="landing-page guide">
+  <header class="guide-intro">
+    <h1>How Wifaq works</h1>
+    <p>Follow an order from finding a supplier to paying for the stock you both agree arrived. This guide uses demo funds.</p>
+    <nav aria-label="On this page" class="guide-contents">
+      <a href="#for-shops">For shops</a>
+      <a href="#for-suppliers">For suppliers</a>
+      <a href="#delivery-and-payment">Delivery and payment</a>
+      <a href="#disputes">Disputes</a>
+    </nav>
+  </header>
+
+  <section class="panel guide-section" aria-labelledby="for-shops">
+    <h2 id="for-shops">For shops</h2>
+    <ol class="guide-steps">
+      <li>
+        <h3>Activate your shop membership</h3>
+        <p>Create a Shop account and open <strong>Suppliers</strong>. Use the sample card or Fatourati code at checkout to unlock the catalogue. Membership has its own receipt and expiry date.</p>
+      </li>
+      <li>
+        <h3>Choose a supplier and request stock</h3>
+        <p>Compare product prices, delivery areas, verification status, and reviews. Open a listing, enter the quantity you need, and send the request to the supplier.</p>
+      </li>
+      <li>
+        <h3>Reserve the order total</h3>
+        <p>Set up your demo wallet in <strong>Banking</strong> and add demo funds. After the supplier accepts, open the order and reserve the total so the supplier can see that the funds are set aside.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="panel guide-section" aria-labelledby="for-suppliers">
+    <h2 id="for-suppliers">For suppliers</h2>
+    <ol class="guide-steps">
+      <li>
+        <h3>List what you sell</h3>
+        <p>Create a Supplier account and open <strong>Listings</strong>. Add a product name, selling unit, unit price, and an optional photo. Set up your demo wallet in <strong>Banking</strong> to receive simulated payments.</p>
+      </li>
+      <li>
+        <h3>Review incoming orders</h3>
+        <p>Open <strong>Orders</strong> to accept or decline a request. On an accepted order you can see the items the shop requested and whether it has reserved the funds.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="guide-section guide-delivery" aria-labelledby="delivery-and-payment">
+    <h2 id="delivery-and-payment">Delivery and payment</h2>
+    <ol class="guide-steps">
+      <li>
+        <h3>Check in at handover</h3>
+        <p>The supplier chooses <strong>Generate delivery QR</strong> on the accepted order. The shop owner or receiver opens that order and chooses <strong>Scan delivery QR</strong>. They can use the camera, a photo, or the typed code to record the check-in. Each code works once and expires after 15 minutes.</p>
+      </li>
+      <li>
+        <h3>Agree on what arrived</h3>
+        <p>The shop enters the quantity it accepts and selects <strong>Send count to supplier</strong>. The supplier selects <strong>Confirm count</strong> or <strong>Request recount</strong>. Both sides can see any quantity still unaccepted.</p>
+      </li>
+      <li>
+        <h3>Approve and check the receipt</h3>
+        <p>The shop owner approves the agreed amount. Both sides can see the confirmed amount and payment reference on the shared receipt. Any unused reserve goes back to the shop’s demo wallet. Business owners can also find the transactions in <strong>Billing</strong>.</p>
+      </li>
+    </ol>
+  </section>
+
+  {% include "components/delivery_settlement_example.html" with accepted=8 payable=480 returned=120 only %}
+
+  <section class="panel guide-section" aria-labelledby="disputes">
+    <h2 id="disputes">If the count is disputed</h2>
+    <p>Either business can choose <strong>Report a discrepancy</strong> on the order. Both sides use the same ticket. The supplier can add a staged packing and sealing clip, and the shop can add a staged opening and count clip.</p>
+    <p>The assigned reviewer can examine the evidence and contact both businesses in the ticket. The demo funds stay reserved while the case is open.</p>
+  </section>
+
+  <div class="guide-actions">
+    {% if request.user.is_authenticated %}
+      <a class="button button-primary" href="{% url 'workspace' %}">Open workspace</a>
+    {% else %}
+      <a class="button button-primary" href="{% url 'signup' %}">Create account</a>
+      <a class="button button-secondary" href="{% url 'login' %}">Sign in</a>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

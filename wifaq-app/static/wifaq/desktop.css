@@ -1,0 +1,20 @@
+:root {
+  --desktop-shell-width: 34rem;
+  background: var(--brand-soft);
+}
+
+body {
+  max-inline-size: var(--desktop-shell-width);
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  outline: 1px solid var(--line);
+}
+
+.site-header .workspace-nav {
+  inset-inline: calc((100% - var(--desktop-shell-width)) / 2 + var(--nav-inset));
+}
+
+.account-menu-dialog .account-menu-panel {
+  max-inline-size: var(--desktop-shell-width);
+  margin-inline: auto;
+}

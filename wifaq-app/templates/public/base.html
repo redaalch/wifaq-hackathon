@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'wifaq/public-home.css' %}">
+{% endblock %}
+{% block main %}
+<article class="panel public-info">
+  <h1>{% block info_heading %}{% endblock %}</h1>
+  {% block info %}{% endblock %}
+</article>
+{% endblock %}
+{% block footer %}
+  {% include "components/public_footer.html" %}
+{% endblock %}

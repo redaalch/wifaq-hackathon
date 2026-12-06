@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create a business account · Wifaq{% endblock %}
+{% block main %}
+<div class="auth-layout signup-layout">
+  <section class="auth-intro">
+    <h1 id="signup-heading">Create your business account</h1>
+  </section>
+  <section class="panel auth-panel" aria-labelledby="signup-heading">
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "components/form_fields.html" %}
+      <button class="button button-primary">Create account</button>
+    </form>
+    <p class="auth-link"><a href="{% url 'login' %}">Already have an account? Sign in</a></p>
+  </section>
+</div>
+{% if password_rules %}
+  <script src="{% static 'wifaq/password-visibility.js' %}" defer></script>
+  <script src="{% static 'wifaq/password-requirements.js' %}" defer></script>
+{% endif %}
+{% endblock %}
