@@ -4,6 +4,8 @@ Team Wifaq · CIH University Hackathon Tour 2026 · Al Akhawayn University
 
 Wifaq helps neighborhood shops and suppliers agree on what arrived and pay for the accepted stock. The app includes business review, a supplier directory, simulated membership and wallet checkout, order reserves, QR check-in, settlement, dispute review, and supplier payout tracking.
 
+[Pitch deck](https://www.canva.com/d/U50HrTZiESW1uRM) · [Mobile wireframes](docs/Wifaq-Wireframes.pdf) · [API integration note PDF](docs/Wifaq-API-Integration.pdf)
+
 ## Run the fictional jury demo
 
 Requires Python 3.10+ and Bash. From the repository root:
