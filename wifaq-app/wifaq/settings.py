@@ -6,6 +6,8 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 ON_VERCEL = os.environ.get("VERCEL") == "1"
 HOSTED_DEMO = os.environ.get("WIFAQ_HOSTED_DEMO") == "1"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 DEBUG = not (ON_VERCEL or HOSTED_DEMO) and os.environ.get("WIFAQ_DEBUG", "1") == "1"
 DEMO_MODE = DEBUG or HOSTED_DEMO
 DEMO_BANKING = DEMO_MODE and os.environ.get("WIFAQ_DEMO_BANKING", "1") == "1"

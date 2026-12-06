@@ -5,6 +5,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from accounts import settings_views as account_settings
+from accounts.help_views import help_assistant
 from accounts import views as accounts
 from accounts import verification_views as verification
 from accounts.forms import AccountPasswordResetForm, SignInForm
@@ -93,6 +94,9 @@ if settings.BUSINESS_VERIFICATION:
             path("support/verification/documents/<uuid:pk>/download/", verification.download_verification_document,
                  name="download-verification-document"),
         ]
+
+if settings.DEMO_MODE:
+    urlpatterns += [path("help/", help_assistant, name="help-assistant")]
 
 if settings.DEMO_BANKING:
     urlpatterns += [

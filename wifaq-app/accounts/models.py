@@ -134,3 +134,9 @@ class VerificationDocumentRequest(models.Model):
         if self.case.route == BusinessVerification.Route.RC:
             return "RC extract or registration certificate"
         return "Auto-entrepreneur registration certificate"
+
+
+class HelpQuota(models.Model):
+    scope = models.CharField(max_length=32, primary_key=True)
+    day = models.DateField()
+    requests = models.PositiveIntegerField(default=0)

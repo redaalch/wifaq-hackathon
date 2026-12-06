@@ -24,6 +24,8 @@
       {% if membership %}
         {% url 'account-settings' as settings_url %}
         {% include "components/account_menu_link.html" with href=settings_url icon="settings" label="Settings" only %}
+        {% url 'help-assistant' as help_url %}
+        {% if help_url %}{% include "components/account_menu_link.html" with href=help_url icon="message" label="Wifaq Help" only %}{% endif %}
       {% endif %}
       {% if membership.is_owner %}
         {% url 'business-verification' as verify_url %}

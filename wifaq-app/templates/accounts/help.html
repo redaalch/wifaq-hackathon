@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Wifaq Help{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'wifaq/help.css' %}">{% endblock %}
+{% block main %}
+<header class="page-heading">
+  <div><h1>Wifaq Help</h1><p>Ask about using the demo.</p></div>
+</header>
+<section class="panel measure help-panel" aria-label="Wifaq Help chat">
+  <form method="post" action="{% url 'help-assistant' %}" class="help-topics" data-help-topics aria-label="Suggested questions">
+    {% csrf_token %}
+    {% for topic, label in topics %}
+      <button type="submit" name="topic" value="{{ topic }}" class="button button-secondary">{{ label }}</button>
+    {% endfor %}
+  </form>
+  <ol class="help-thread" role="log" aria-label="Conversation" data-help-thread>
+    {% if answer %}
+      <li class="help-turn" data-speaker="user"><strong>You</strong><p dir="auto">{{ question }}</p></li>
+      <li class="help-turn"><strong>{% if source == 'gemini' %}Wifaq Help · Gemini{% else %}Wifaq guide{% endif %}</strong><p dir="auto">{{ answer }}</p></li>
+    {% endif %}
+  </ol>
+  <form method="post" action="{% url 'help-assistant' %}" class="form-stack" data-help-question>
+    {% csrf_token %}
+    <div class="field">
+      {{ form.question.label_tag }}
+      {{ form.question }}
+      <p class="field-help" id="help-privacy">
+        {% if configured %}Questions can be sent to Google Gemini for an answer.{% endif %}
+        Leave out passwords, card details, and personal information.
+      </p>
+    </div>
+    <button type="submit" class="button button-primary">Ask Wifaq</button>
+  </form>
+  <p class="notice notice-error help-error" role="alert" data-help-error{% if not error %} hidden{% endif %}>{{ error }}</p>
+  <p class="field-help help-status" role="status" data-help-status></p>
+</section>
+<script src="{% static 'wifaq/help.js' %}" defer></script>
+{% endblock %}

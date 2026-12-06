@@ -1,0 +1,41 @@
+.help-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.help-topics .button {
+  min-block-size: 2.75rem;
+  text-align: start;
+  white-space: normal;
+}
+
+.help-thread {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-thread:empty { display: none; }
+.help-thread:not(:empty) { margin-block-start: var(--space); }
+
+.help-turn {
+  justify-self: start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--space-sm);
+  border-radius: var(--field-radius);
+  background: var(--brand-soft);
+}
+
+.help-turn[data-speaker="user"] {
+  justify-self: end;
+  background: var(--field-surface);
+}
+
+.help-turn strong { font-size: .8125rem; }
+.help-turn p { margin-block: .25rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.help-error { margin-block: var(--space-sm) 0; }
+.help-status:empty { display: none; }

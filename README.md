@@ -12,6 +12,10 @@ Open [Wifaq on Vercel](https://wifaq-hackathon.vercel.app/). Use only fictional 
 
 For a separate Vercel deployment, use `wifaq-app` as the root directory. Set `DATABASE_URL`, `WIFAQ_SECRET_KEY`, and `WIFAQ_HOSTED_DEMO=1` in its environment. Apply migrations and seed a fresh fictional database before the first deploy. Vercel collects the Django static assets during the build. Development uses SQLite by default.
 
+## Wifaq Help
+
+Sign in and open **Wifaq Help** from the account menu. Suggested questions use the built-in guide. To enable Gemini for typed questions, set `GEMINI_API_KEY` in the server environment and redeploy. On Vercel, use a sensitive Production variable. The built-in guide remains available while Gemini is unconfigured.
+
 ## Run the fictional jury demo
 
 Requires Python 3.10+ and Bash. From the repository root:
